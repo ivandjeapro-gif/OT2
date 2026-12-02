@@ -340,3 +340,174 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* pied sans logo : 3 colonnes */
 .cc-foot { grid-template-columns: 1fr auto 1fr; }
+
+/* =====================================================================
+ * RESPONSIVE (28/11) — la salle de contrôle s'ouvre par un lien, sur tout écran.
+ * Avant : page figée à la hauteur de l'écran (overflow: hidden), pensée pour un 1920 x 1080 ; sur un téléphone
+ * les KPI et le bandeau débordaient, la colonne de droite était hors écran et rien ne défilait.
+ *   - toute largeur : la colonne de droite défile au lieu de rogner ses cartes (écran peu haut) ;
+ *   - <= 1280 px  : bandeau et colonne resserrés ;
+ *   - <= 1000 px  : la page défile ; carte puis cartes de la colonne dessous, bandeau sur deux rangées ;
+ *   - <= 600 px   : une seule colonne, bandeau sur trois rangées.
+ * Aucune classe d'état de js/dashboard.js n'est touchée.
+ * ===================================================================== */
+.cc { height: 100dvh; }
+/* écran peu haut : les cartes gardent leur hauteur, la colonne défile (avant : lignes de teneurs rognées) */
+.side > * { flex-shrink: 0; }
+.kpi .val { flex-wrap: wrap; }
+.kpi { min-width: 0; }
+.title { min-width: 0; }
+.title .kicker { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1280px) {
+    .cc-top { gap: 12px; }
+    .ot-logo { height: 52px; }
+    .site-logo { height: 34px; }
+    .title h1 { font-size: 19px; }
+    .clock { font-size: 22px; }
+    .main { grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 340px); }
+}
+
+@media (max-width: 1000px) {
+    html, body { height: auto; }
+    body { overflow: auto; }
+    .cc { height: auto; min-height: 100dvh; grid-template-rows: auto auto auto auto; }
+
+    /* bandeau : logos, titre, heure, retour ; puis alerte et cloche */
+    .cc-top {
+        grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+        grid-template-areas:
+            "brand title clock back site"
+            "alert alert alert bell bell";
+        row-gap: 10px;
+        position: sticky; top: 0; z-index: 1000;
+    }
+    .cc-top > .brand      { grid-area: brand; }
+    .cc-top > .title      { grid-area: title; }
+    .cc-top > .clock      { grid-area: clock; }
+    .cc-top > .back       { grid-area: back; }
+    .cc-top > .site-logo  { grid-area: site; }
+    .cc-top > .alert-pill { grid-area: alert; }
+    .cc-top > .bell       { grid-area: bell; justify-self: end; }
+
+    .kpi { padding: 12px 14px; }
+    .kpi .val > b { font-size: 30px; }
+    .kpi .planned { margin-left: 0; flex-basis: 100%; white-space: normal; }
+
+    /* carte puis colonne, l'une sous l'autre */
+    .main, .main.no-side { grid-template-columns: minmax(0, 1fr); }
+    .map-wrap { height: clamp(340px, 62dvh, 640px); }
+    /* off-route et teneurs sur toute la largeur ; les autres cartes se partagent la rangée (une seule : pleine largeur) */
+    .side { overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: stretch; }
+    .side > .offroad, .side > .grades { grid-column: 1 / -1; }
+
+    .map-bar { flex-wrap: wrap; row-gap: 4px; font-size: 13px; padding: 8px 12px; }
+    .map-filtre { margin-left: 0; }
+
+    .cc-foot { grid-template-columns: 1fr auto; row-gap: 4px; }
+    .cc-foot .links { display: none; }
+    .invite-son { bottom: 16px; max-width: calc(100vw - 24px); text-align: center; }
+}
+
+@media (max-width: 600px) {
+    :root { --gap: 10px; }
+    .cc-top {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand title back"
+            "alert alert alert"
+            "bell  clock site";
+        padding: 8px 12px;
+        position: static;   /* trois rangées : le bandeau défile avec la page, il ne mange pas l'écran */
+    }
+    .cc-top > .bell { justify-self: start; }
+    .cc-top > .clock { justify-self: center; }
+    .ot-logo { height: 44px; }
+    .site-logo { height: 28px; justify-self: end; }
+    .title { padding-left: 10px; }
+    .title h1 { font-size: 17px; }
+    .title .kicker { font-size: 11.5px; white-space: normal; }
+    .back { height: 34px; padding: 0 12px; font-size: 13px; }
+    .bell { height: 36px; padding: 0 12px; font-size: 13px; }
+    .alert-pill { height: 36px; padding: 0 12px; }
+    .alert-text { font-size: 13.5px; }
+    .clock { font-size: 20px; }
+
+    /* !important : js/dashboard.js pose repeat(n, 1fr) en style direct selon les KPI affiches */
+    .kpis { grid-template-columns: minmax(0, 1fr) !important; }
+    .kpi { padding: 10px 14px; gap: 2px; }
+    .kpi .planned { margin-left: auto; flex-basis: auto; white-space: nowrap; }
+
+    .map-wrap { height: clamp(300px, 58dvh, 520px); }
+    .map-ctrl { right: 10px; top: 10px; gap: 6px; }
+    .compass { width: 40px; height: 50px; }
+    .zoom button { width: 40px; height: 40px; }
+    .map-bar { left: 10px; right: 10px; bottom: 10px; font-size: 12.5px; }
+
+    .side { grid-template-columns: minmax(0, 1fr); }
+    .grades-head, .grade { grid-template-columns: 1.5fr 1fr 1fr .9fr; gap: 6px; padding-left: 12px; padding-right: 12px; }
+    .grades-head { font-size: 11px; }
+    .grade .name { font-size: 13.5px; }
+    .grade b { font-size: 16px; }
+    .card { padding: 12px 14px; }
+
+    .cc-foot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+    .cc-foot .date { justify-self: center; }
+}
+
+/* 28/11 (demande utilisateur) : la carte d'abord. Colonne de droite et cartes KPI moins gourmandes sur tout écran
+   large ; la salle de contrôle NE DÉFILE PAS (écran large) : tout tient dans la hauteur. */
+@media (min-width: 1281px) {
+    .main { grid-template-columns: minmax(0, 1fr) clamp(300px, 20vw, 390px); }
+}
+@media (min-width: 1001px) {
+    .kpi { padding: 10px 16px; gap: 4px; }
+    .kpi .val > b { font-size: clamp(28px, 2.4vw, 46px); }
+    /* le nom du matériau garde sa place : jamais coupé (« Medium Grade ») */
+    .grades-head, .grade { grid-template-columns: minmax(116px, 1.6fr) .8fr .9fr auto; }
+    .grades-head span:last-child, .grade .var { min-width: 52px; text-align: right; }
+    .grade .name { white-space: nowrap; }
+}
+
+/* écran large mais peu haut (portable 1366 x 768, fenêtre réduite) : tout est resserré pour tenir SANS défiler ;
+   la carte garde le plus de place possible. */
+@media (max-height: 820px) and (min-width: 1001px) {
+    :root { --gap: 10px; }
+    .cc-top { padding-top: 6px; padding-bottom: 6px; }
+    .ot-logo { height: 44px; }
+    .site-logo { height: 30px; }
+    .title h1 { font-size: 18px; }
+    .title .kicker { font-size: 11.5px; }
+    .alert-pill, .bell { height: 34px; }
+    .alert-text { font-size: 14px; }
+    .clock { font-size: 20px; }
+    .back { height: 32px; }
+
+    .kpi { padding: 7px 14px; gap: 0; }
+    .kpi .val > b { font-size: 28px; }
+    .kpi .val em { font-size: 14px; }
+    .kpi .planned { font-size: 13px; }
+    .lbl { font-size: 11.5px; }
+    .pct { font-size: 12.5px; padding: 1px 8px; }
+
+    .side { gap: 8px; }
+    .card { padding: 8px 14px; gap: 4px; }
+    .offroad-row b { font-size: 26px; }
+    .offroad-row span { font-size: 13px; }
+    .beacon { right: 14px; top: 12px; width: 10px; height: 10px; }
+    .grades-head { padding: 6px 14px; font-size: 11px; }
+    .grade { padding: 5px 14px; }
+    .grade .name { font-size: 13px; }
+    .grade b { font-size: 15px; }
+    .grade .pl { font-size: 13px; }
+    .grade .var { font-size: 12px; padding: 1px 7px; }
+    .env dl { gap: 4px 10px; }
+    .env dt { font-size: 12px; }
+    .env dd { font-size: 14px; }
+    .tabs-row b { font-size: 24px; }
+    .tabs-row span { font-size: 12.5px; }
+
+    .map-bar { padding: 7px 12px; font-size: 13px; left: 10px; right: 10px; bottom: 10px; }
+    .map-ctrl { right: 10px; top: 10px; }
+    .cc-foot { padding-top: 4px; padding-bottom: 4px; font-size: 12px; }
+}

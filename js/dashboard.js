@@ -797,9 +797,41 @@ document.addEventListener('DOMContentLoaded', () => {
         $('mapZones').textContent = CarteSuivi.resumeZones(carte.zones);
         $('basemapName').textContent = carte.fond;
         $('segmentsPiste').textContent = fmt(carte.segments);
-        $('zoomIn').addEventListener('click', () => carte.map.zoomIn());
-        $('zoomOut').addEventListener('click', () => carte.map.zoomOut());
-        $('zoomCenter').addEventListener('click', () => carte.recentrer());
+        // 28/11 : cadrage sur le site (zones + engins suivis) au lieu d'un zoom fixe : quelle que soit la taille de
+        // la carte (ecran de salle, portable, telephone), la zone de travail la remplit et les camions se voient.
+        // Tant que l'operateur n'a pas deplace la carte, le cadrage suit les changements de taille et l'arrivee
+        // des engins ; le bouton « Recentrer » y revient.
+        carte.map.options.zoomSnap = 0.25;   // cadrage au plus juste (pas seulement des zooms entiers)
+        let carteBougee = false;
+        const cadrer = (anime) => {
+            const proche = (lat, lng) => isFinite(lat) && isFinite(lng) && carte.map.distance([lat, lng], carte.centre) < 30000;
+            const pts = (carte.zones || []).filter((z) => proche(z.lat, z.lng)).map((z) => [z.lat, z.lng]);
+            carte.map.eachLayer((l) => {
+                const ic = l instanceof L.Marker && l.options.icon && l.options.icon.options;
+                if (!ic || !/trk-engin/.test(ic.className || '')) return;
+                const p = l.getLatLng();
+                if (proche(p.lat, p.lng)) pts.push([p.lat, p.lng]);
+            });
+            if (pts.length < 2) { carte.recentrer(); return; }
+            const t = carte.map.getSize();
+            carte.map.fitBounds(L.latLngBounds(pts), {
+                paddingTopLeft: [Math.min(50, t.x * 0.08), Math.min(60, t.y * 0.12)],
+                paddingBottomRight: [Math.min(150, t.x * 0.2), Math.min(80, t.y * 0.16)],
+                maxZoom: 17, animate: !!anime,
+            });
+        };
+        cadrer(false);
+        carte.map.on('dragstart', () => { carteBougee = true; });
+        $('map').addEventListener('wheel', () => { carteBougee = true; }, { passive: true });
+        $('zoomIn').addEventListener('click', () => { carteBougee = true; carte.map.zoomIn(); });
+        $('zoomOut').addEventListener('click', () => { carteBougee = true; carte.map.zoomOut(); });
+        $('zoomCenter').addEventListener('click', () => { carteBougee = false; cadrer(true); });
+        let attenteCadrage = null;
+        new ResizeObserver(() => {
+            clearTimeout(attenteCadrage);
+            attenteCadrage = setTimeout(() => { if (!carteBougee) cadrer(false); }, 300);
+        }).observe($('map'));
+        let enginsCadres = -1;
         // chip de filtre : un clic remet tous les filtres a zero (type, matiere, statut, zone, teneurs)
         $('filtreActif').addEventListener('click', () => {
             CarteSuivi.ecrireFiltres(Object.assign({}, CarteSuivi.FILTRES_DEFAUT));
@@ -812,6 +844,8 @@ document.addEventListener('DOMContentLoaded', () => {
             trajets: diffusion.trajets, animations: diffusion.animations,
             suivreDiffusion: true,
             onMaj: (r) => {
+                // nouveaux engins affiches : la vue s'elargit pour les montrer (si l'operateur n'a pas bouge la carte)
+                if (r.affiches !== enginsCadres) { enginsCadres = r.affiches; if (!carteBougee) setTimeout(() => cadrer(true), 50); }
                 // 25/11 (calibrage) : « DT suivis » = DT en ligne / flotte (meme denominateur que Tablettes et Home)
                 $('enginsSuivis').textContent = r.affiches + ' / ' + (r.flotte || r.total);
                 const actifs = CarteSuivi.filtresActifs(r.filtres);

@@ -1879,7 +1879,7 @@
   async function pushFromGas() {
     const btn = $('#btnPushGas');
     const status = $('#pushGasStatus');
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Envoi en cours…'; }
     if (status) { status.textContent = ''; status.className = 'account-status'; }
     try {
       const res = await API.pushGas();
@@ -1888,117 +1888,259 @@
       const errs = res.errors || [];
       if (status) {
         if (errs.length) {
-          status.textContent = 'Pousse: ' + (parts.join(', ') || 'rien') + ' — ' + errs[0];
+          status.textContent = 'Envoyé : ' + (parts.join(', ') || 'rien') + ' — ' + errs[0];
           status.className = 'account-status err';
         } else {
-          status.textContent = 'Pousse vers Google Sheets: ' + (parts.join(', ') || 'rien');
+          status.textContent = 'Envoyé vers Google Sheets : ' + (parts.join(', ') || 'rien');
           status.className = 'account-status ok';
         }
       }
       if (errs.length) console.warn('[GAS Push] erreurs:', errs);
       await refreshSyncStatus();
     } catch (e) {
-      if (status) { status.textContent = 'Echec: ' + e.message; status.className = 'account-status err'; }
+      if (status) { status.textContent = 'Échec : ' + e.message; status.className = 'account-status err'; }
     } finally {
-      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Pousser vers Google Sheets'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Forcer l\'envoi cloud'; }
     }
   }
 
+  /* ---- Page Sync (28/11) : rendu aligne sur la maquette « Sante de la synchronisation » ----
+   * Les blocs (.r-statusband, .r-metric, .r-table, .r-secours) sont stylés dans css/refonte.css (section 71).
+   * Toutes les valeurs sont REELLES : /api/health, /api/sync, etat par entite (API.gasStatus). */
   const ETAT_SYNC = {
-    identique: { txt: 'Identique', icone: 'fa-check-circle', cls: 'ok' },
-    different: { txt: 'Differences', icone: 'fa-exclamation-triangle', cls: 'warn' },
-    erreur: { txt: 'Erreur', icone: 'fa-times-circle', cls: 'err' },
-    local: { txt: 'A modifier en ligne', icone: 'fa-arrow-up', cls: 'warn' },
-    'hors_ligne': { txt: 'Hors ligne', icone: 'fa-plug', cls: 'err' },
-    inconnu: { txt: 'A verifier', icone: 'fa-question-circle', cls: 'muted' }
+    identique: { txt: 'À jour', cls: 'ok' },
+    different: { txt: 'Différences', cls: 'warn' },
+    erreur: { txt: 'Erreur', cls: 'err' },
+    local: { txt: 'À modifier en ligne', cls: 'warn' },
+    'hors_ligne': { txt: 'Hors ligne', cls: 'err' },
+    inconnu: { txt: 'À vérifier', cls: 'muted' }
   };
 
   const LIBELLE_DATASET = {
-    profils: 'Profils', identifiants: 'Personnes & equipes', flotte: 'Machines',
+    profils: 'Profils', identifiants: 'Personnes & équipes', flotte: 'Machines',
     positions: 'Positions', affectation: 'Affectations', blasts: 'Blasts',
-    notifications: 'Notifications',
+    notifications: 'Notifications', dig_plan: 'Dig Plan (blasts)',
   };
+
+  /** Une « erreur » qui est en fait un écart compté (Dig Plan : « 8 divergent(s) ») s'affiche comme une différence. */
+  const estEcartCompte = (d) => d.etat === 'erreur' && /divergent|seul\(s\)/.test(d.message || '');
+
+  const syncDetailsOuverts = new Set();   // entites dont le detail est deplie (garde entre deux rafraichissements)
+  let syncDernierEchange = null;          // Date du dernier echange reussi (« il y a N s »)
+
+  /** « 2026-11-28 10:23:38 » ou ISO -> « 10:23:38 » ; '' si illisible. */
+  function heureSync(s) {
+    const m = /(\d{2}:\d{2}:\d{2})/.exec(String(s || ''));
+    return m ? m[1] : '';
+  }
+
+  function ilYA(date) {
+    if (!date) return '';
+    const s = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000));
+    if (s < 2) return "à l'instant";
+    if (s < 60) return 'il y a ' + s + ' secondes';
+    const mn = Math.round(s / 60);
+    return 'il y a ' + mn + ' minute' + (mn > 1 ? 's' : '');
+  }
+
+  /** Detail en langage clair d'une entite (ecart, envoi en cours, ou rien a signaler). */
+  function detailEntite(d) {
+    const loc = d.local_count || 0, rem = d.remote_count || 0;
+    if (d.dataset === 'dig_plan' && estEcartCompte(d)) return 'Écart entre la passerelle et la base en ligne : ' + d.message + '. Un blast « divergent » existe des deux côtés avec un champ différent (souvent le nom du fichier de base ou de la carte).';
+    if (d.message) return d.message;
+    if (d.dirty) return 'Modifié sur ce poste : envoi automatique en cours (moins de 10 s).';
+    if (loc > rem) return (loc - rem) + ' élément(s) de ce poste pas encore en ligne : envoi automatique.';
+    if (rem > loc) return (rem - loc) + ' élément(s) en ligne pas encore récupéré(s) : arrive à la prochaine synchro.';
+    return 'Aucun écart : ' + loc + ' élément(s), identiques sur ce poste et en ligne.';
+  }
 
   function renderSyncDatasets(datasets) {
     const body = $('#syncDatasets tbody');
     if (!body) return;
     if (!datasets || !datasets.length) {
-      body.innerHTML = '<tr><td colspan="6" class="muted">Aucun etat disponible</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="muted">Aucun état disponible</td></tr>';
       majSante(null);
       return;
     }
-    const fdate = (s) => (s ? String(s).replace('T', ' ') : '-');
+    // « Camions DT » et « Excavatrices » sont deux vues de l'entité Machines (flotte) : elles n'ont pas d'heure
+    // propre, on affiche celle de Machines (avant : un tiret).
+    const flotte = datasets.find((x) => x.dataset === 'flotte') || {};
+    const heureFlotte = flotte.dernier_pull || flotte.dernier_push || '';
     body.innerHTML = datasets.map((d) => {
-      const etat = ETAT_SYNC[d.etat] || ETAT_SYNC.inconnu;
-      let details = d.message || '';
-      // traduire l'ecart en langage clair + ce qui se passe automatiquement
+      const dirty = !!d.dirty;
       const loc = d.local_count || 0, rem = d.remote_count || 0;
-      if (d.dirty) details = details || 'modifie ici — envoi automatique en cours (< 10 s)';
-      else if (loc > rem) details = details || 'des elements locaux ne sont pas encore en ligne : envoi automatique';
-      else if (rem > loc) details = details || 'des elements en ligne ne sont pas encore recuperes : arrive a la prochaine synchro';
-      return '<tr>'
-        + '<td class="strong">' + eqEscape(LIBELLE_DATASET[d.dataset] || d.dataset) + (d.dirty ? ' <span class="badge-mod">modifie</span>' : '') + '</td>'
+      let etat = ETAT_SYNC[d.etat] || ETAT_SYNC.inconnu;
+      // une entite « identique » dont les compteurs different, ou modifiee ici, n'est pas « A jour »
+      if (estEcartCompte(d)) etat = ETAT_SYNC.different;
+      if (dirty) etat = { txt: 'Envoi en cours', cls: 'warn' };
+      else if (etat.cls === 'ok' && loc !== rem) etat = { txt: 'Alignement en cours', cls: 'warn' };
+      const ouvert = syncDetailsOuverts.has(d.dataset);
+      const echange = d.dernier_pull || d.dernier_push || heureFlotte;
+      const heure = heureSync(echange) || '—';
+      return '<tr class="sync-ligne' + (ouvert ? ' ouvert' : '') + '">'
+        + '<td class="strong">' + eqEscape(LIBELLE_DATASET[d.dataset] || d.dataset) + (dirty ? ' <span class="badge-mod">modifié</span>' : '') + '</td>'
         + '<td>' + loc + '</td>'
         + '<td>' + rem + '</td>'
-        + '<td><i class="fas ' + etat.icone + ' sync-etat-' + etat.cls + '"></i> ' + etat.txt + '</td>'
-        + '<td>' + fdate(d.dernier_pull || d.dernier_push) + '</td>'
-        + '<td class="muted">' + eqEscape(details) + '</td>'
-        + '</tr>';
+        + '<td><span class="sync-etat sync-etat-' + etat.cls + '"><i></i>' + etat.txt + '</span></td>'
+        + '<td class="sync-heure" title="' + eqEscape(String(echange || '')) + '">' + heure + '</td>'
+        + '<td><button type="button" class="sync-detail-btn" data-dataset="' + eqEscape(d.dataset) + '" aria-expanded="' + ouvert + '">'
+        + (ouvert ? 'Masquer le détail' : 'Voir le détail') + ' <span aria-hidden="true">→</span></button></td>'
+        + '</tr>'
+        + (ouvert ? '<tr class="sync-detail"><td colspan="6">' + eqEscape(detailEntite(d)) + '</td></tr>' : '');
     }).join('');
+    body.querySelectorAll('.sync-detail-btn').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.dataset;
+      if (syncDetailsOuverts.has(k)) syncDetailsOuverts.delete(k); else syncDetailsOuverts.add(k);
+      renderSyncDatasets(datasets);
+    }));
     majSante(datasets);
   }
 
-  /** Badge de sante global : tout est aligne ? des envois en cours ? un blocage ? */
+  /** Bandeau de sante global : tout est aligne ? des envois en cours ? un blocage ? */
   function majSante(datasets) {
     const box = document.getElementById('syncSante');
     const txt = document.getElementById('syncSanteTxt');
     if (!box || !txt) return;
-    const dot = box.querySelector('.sync-sante-dot');
+    const titre = document.getElementById('syncSanteEyebrow');
+    const pose = (etat, eyebrow, phrase) => {
+      box.className = 'r-statusband is-' + etat;
+      if (titre) titre.textContent = eyebrow;
+      txt.textContent = phrase;
+    };
+    // liaisons reellement actives (Parametres > Connexion), pas un texte fixe
+    const meta = document.getElementById('syncSanteMeta');
+    if (meta) {
+      const c = window.syncCouches || { pull: true, lan: true, office: true };
+      const liste = [c.pull ? 'Cloud 5 s' : 'Cloud coupé', c.lan ? 'LAN temps réel' : 'LAN coupé',
+                     c.office ? 'Relais Office toujours actif' : 'Relais Office coupé'];
+      meta.innerHTML = liste.map((t) => '<span' + (/coupé/.test(t) ? ' class="coupe"' : '') + '>' + t + '</span>').join('');
+    }
     if (!datasets || !datasets.length) {
-      if (dot) dot.className = 'sync-sante-dot ko';
-      txt.textContent = 'Etat de synchronisation indisponible';
-      box.className = 'sync-sante ko';
+      pose('ko', 'État indisponible', 'L\'état de la synchronisation ne peut pas être lu.');
       return;
     }
     const dirty = datasets.filter((d) => d.dirty);
-    const ecarts = datasets.filter((d) => !d.dirty && (d.local_count || 0) !== (d.remote_count || 0));
-    if (dirty.length) {
-      if (dot) dot.className = 'sync-sante-dot warn';
-      txt.textContent = dirty.length + ' modification(s) locale(s) — envoi automatique en cours';
-      box.className = 'sync-sante warn';
+    const erreurs = datasets.filter((d) => (d.etat === 'erreur' && !estEcartCompte(d)) || d.etat === 'hors_ligne');
+    const ecarts = datasets.filter((d) => !d.dirty && (estEcartCompte(d) || d.etat === 'different' || (d.local_count || 0) !== (d.remote_count || 0)));
+    const aVerifier = datasets.filter((d) => d.etat === 'inconnu');
+    if (erreurs.length) {
+      pose('ko', 'Synchronisation bloquée', erreurs.length + ' entité' + (erreurs.length > 1 ? 's' : '') + ' en erreur ou hors ligne.');
+    } else if (dirty.length) {
+      pose('warn', 'Envoi en cours', dirty.length + ' modification' + (dirty.length > 1 ? 's' : '') + ' de ce poste en cours d\'envoi.');
     } else if (ecarts.length) {
-      if (dot) dot.className = 'sync-sante-dot warn';
-      txt.textContent = ecarts.length + " entite(s) en attente d'alignement — synchro automatique toutes les 5 s";
-      box.className = 'sync-sante warn';
+      pose('warn', 'Alignement en cours', ecarts.length + ' entité' + (ecarts.length > 1 ? 's' : '') + ' en attente d\'alignement.');
+    } else if (aVerifier.length) {
+      pose('warn', 'Vérification', 'Relecture de la base en ligne en cours…');
     } else {
-      if (dot) dot.className = 'sync-sante-dot ok';
-      txt.textContent = 'Toutes les donnees sont alignees avec le cloud';
-      box.className = 'sync-sante ok';
+      pose('ok', 'Données cohérentes', 'Le bureau et le terrain sont alignés.');
     }
   }
 
-  async function refreshSyncStatus() {
+  function majIlYA() {
+    const sub = document.getElementById('syncTimeSub');
+    if (sub && syncDernierEchange) sub.textContent = 'Échange réussi · ' + ilYA(syncDernierEchange);
+  }
+
+  /* 29/11 : la page ne « perd » plus la passerelle. Avant, toutes les 5 s elle relançait une lecture COMPLETE de
+   * Google (/api/gas/status, jusqu'à une minute et plus) sans attendre la précédente : les appels s'empilaient,
+   * le serveur répondait 500 ou trop tard, et la page affichait « Hors ligne ». Maintenant :
+   *  - une seule actualisation à la fois ;
+   *  - toutes les 5 s : état du serveur + DERNIER état connu des entités (?live=0, instantané) ;
+   *  - relecture de Google seulement à l'ouverture, au bouton « Actualiser l'état » et toutes les 60 s ;
+   *  - un échec de lecture garde le dernier tableau affiché (mention « dernier état connu ») ;
+   *  - « Hors ligne » seulement si le serveur du dashboard lui-même ne répond pas. */
+  let syncEnCours = false;
+  let syncDernieresEntites = null;        // dernier tableau lu avec succès
+  let syncDerniereLectureGoogle = 0;      // epoch ms de la dernière relecture de Google réussie ou tentée
+  const SYNC_RELECTURE_GOOGLE_MS = 60000;
+
+  function noteTableau(texte) {
+    const n = document.querySelector('#page-sync .r-tablehead-note');
+    if (n) n.textContent = texte || 'Lecture seule en fonctionnement normal';
+  }
+
+  async function refreshSyncStatus(forcerGoogle) {
+    if (syncEnCours) return;
+    syncEnCours = true;
     const t = $('#syncTime'), s = $('#syncServer'), db = $('#syncDb');
+    const sub = document.getElementById('syncTimeSub');
+    const etatCarte = (el, ko) => { const c = el && el.closest('.r-metric'); if (c) c.classList.toggle('is-ko', !!ko); };
     try {
-      const h = await API.health();
-      const sync = await API.sync();
-      setText(t, 'Derniere sync: ' + (sync.synced_at || now()));
-      setText(s, 'Serveur: Connecte (' + API.getApiBase() + ')');
-      setText(db, 'Base de donnees: OK');
-      if (t) t.style.color = ''; if (s) s.style.color = ''; if (db) db.style.color = '';
-    } catch (e) {
-      setText(t, 'Derniere sync: -');
-      setText(s, 'Serveur: Hors ligne');
-      setText(db, 'Base de donnees: inaccessible');
-      if (s) s.style.color = '#ef4444';
-      if (db) db.style.color = '#ef4444';
-    }
-    // etat par entite (comparaison locale / Game Protocol via App Script)
-    try {
-      const st = await API.gasStatus();
-      renderSyncDatasets(st.datasets || []);
-    } catch (e) {
-      renderSyncDatasets(null);
+      // 1. le serveur du dashboard répond-il ?
+      let serveurOk = false;
+      try {
+        await API.health();
+        serveurOk = true;
+        setText(s, 'Disponible'); etatCarte(s, false);
+      } catch (e) {
+        setText(s, 'Hors ligne'); etatCarte(s, true);
+      }
+      // 2. dernier échange avec la base en ligne
+      if (serveurOk) {
+        try {
+          const sync = await API.sync();
+          syncDernierEchange = new Date();
+          setText(t, heureSync(sync.synced_at) || heureSync(now()) || '—');
+          majIlYA();
+          setText(db, 'Connectée');
+          etatCarte(t, false); etatCarte(db, false);
+        } catch (e) {
+          if (sub) sub.textContent = syncDernierEchange ? 'Dernier échange réussi · ' + ilYA(syncDernierEchange) : 'Aucun échange réussi';
+          setText(db, 'Sans réponse'); etatCarte(db, true); etatCarte(t, true);
+          if (!syncDernierEchange) setText(t, '—');
+        }
+      } else {
+        if (sub) sub.textContent = syncDernierEchange ? 'Dernier échange réussi · ' + ilYA(syncDernierEchange) : 'Aucun échange réussi';
+        setText(db, 'Inaccessible'); etatCarte(db, true); etatCarte(t, true);
+        if (!syncDernierEchange) setText(t, '—');
+      }
+      // 3. état par entité : dernier état connu (instantané) ; Google seulement de temps en temps
+      const google = forcerGoogle === true || !syncDernieresEntites || Date.now() - syncDerniereLectureGoogle > SYNC_RELECTURE_GOOGLE_MS;
+      if (google) syncDerniereLectureGoogle = Date.now();
+      try {
+        if (google && syncDernieresEntites) noteTableau('Relecture de la base en ligne…');
+        if (google && !syncDernieresEntites) {
+          // ouverture de la page : dernier état connu tout de suite, la relecture de Google (≈ 30 s) suit
+          try {
+            const st0 = await API.gasStatus(false);
+            // 01/12 : dans ce dernier état connu, une « erreur » n'est pas fiable (Dig Plan y est noté « dataset
+            // inconnu », les lignes dérivées « en ligne indisponible ») : affichée « À vérifier » jusqu'à la relecture,
+            // sinon le bandeau annonçait « Synchronisation bloquée » à tort pendant 30 s.
+            syncDernieresEntites = (st0.datasets || []).filter((d) => !/en ligne indisponible/.test(d.message || ''))
+              .map((d) => (d.etat === 'erreur' ? Object.assign({}, d, { etat: 'inconnu', message: 'Relecture de la base en ligne en cours…' }) : d));
+            renderSyncDatasets(syncDernieresEntites);
+            noteTableau('Relecture de la base en ligne…');
+          } catch (e0) { /* la relecture complète suit */ }
+        }
+        const st = await API.gasStatus(google);
+        if (google || !syncDernieresEntites) {
+          syncDernieresEntites = st.datasets || [];
+        } else {
+          // entre deux relectures de Google : seul l'indicateur « modifié sur ce poste » est rafraîchi
+          const frais = {};
+          (st.datasets || []).forEach((d) => { frais[d.dataset] = d; });
+          syncDernieresEntites = syncDernieresEntites.map((d) => (frais[d.dataset] ? Object.assign({}, d, { dirty: frais[d.dataset].dirty }) : d));
+        }
+        renderSyncDatasets(syncDernieresEntites);
+        noteTableau('');
+      } catch (e) {
+        if (syncDernieresEntites && syncDernieresEntites.length) {
+          renderSyncDatasets(syncDernieresEntites);
+          noteTableau('Dernier état connu : la base en ligne n\'a pas répondu');
+        } else if (google) {
+          // la relecture de Google a échoué : on montre au moins le dernier état enregistré par le serveur
+          try {
+            const st0 = await API.gasStatus(false);
+            syncDernieresEntites = st0.datasets || [];
+            renderSyncDatasets(syncDernieresEntites);
+            noteTableau('Dernier état connu : la base en ligne n\'a pas répondu');
+          } catch (e2) { renderSyncDatasets(null); }
+        } else {
+          renderSyncDatasets(null);
+        }
+      }
+    } finally {
+      syncEnCours = false;
     }
   }
 
@@ -2014,14 +2156,16 @@
 
   async function doSync() {
     const btn = $('#btnSyncNow');
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Synchronisation...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Actualisation…'; }
     try {
       await API.pullGas();
     } catch (e) { console.warn('[Sync] pull echec:', e.message); }
-    await refreshSyncStatus();
+    // attendre une actualisation deja en cours, puis relire Google
+    for (let k = 0; k < 150 && syncEnCours; k++) await new Promise((r) => setTimeout(r, 200));
+    await refreshSyncStatus(true);
     if (btn) {
-      btn.innerHTML = '<i class="fas fa-check"></i> Synchronise !';
-      setTimeout(() => { btn.textContent = 'Synchroniser maintenant'; btn.disabled = false; }, 1500);
+      btn.textContent = 'État actualisé';
+      setTimeout(() => { btn.textContent = 'Actualiser l\'état'; btn.disabled = false; }, 1500);
     }
   }
 
@@ -2074,6 +2218,7 @@
     if (document.getElementById('syncDatasets')) {
       refreshSyncStatus();
       setInterval(() => { if (!document.hidden) refreshSyncStatus(); }, 5000);
+      setInterval(majIlYA, 1000);
     }
     const btnTest = $('#btnTestDb');
     if (btnTest) btnTest.addEventListener('click', testConnection);

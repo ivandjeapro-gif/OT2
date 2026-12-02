@@ -254,6 +254,14 @@
 
   // 1) tout de suite si les conteneurs sont deja la (script place juste apres eux)
   ecrire();
+  // 01/12 : panneau « Aide & raccourcis » (js/aide.js), charge ici pour toutes les pages sans toucher leur HTML
+  if (!document.querySelector('script[data-aide]')) {
+    var aide = document.createElement('script');
+    aide.src = '../js/aide.js?v=20261201';
+    aide.defer = true;
+    aide.dataset.aide = '1';
+    document.head.appendChild(aide);
+  }
   // 2) puis, a la fin du chargement : branchements qui dependent du reste de la page
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', brancher);
