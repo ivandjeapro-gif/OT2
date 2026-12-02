@@ -8,7 +8,9 @@ Lance lanceur.py (dashboard :8100 + passerelle :8101) et le RELANCE s'il s'arret
 arretes sur un Ctrl+C de console et la tache planifiee ne les a pas relances : ce superviseur comble ce trou.
 
   - lanceur.py tourne SANS console (CREATE_NO_WINDOW) : aucun Ctrl+C ne peut plus l'atteindre ;
-  - le superviseur ignore lui-meme Ctrl+C ;
+  - le superviseur ignore lui-meme Ctrl+C, et tourne SANS console (pythonw, voir demarrer.cmd) : le 01/12 il a
+    encore ete tue par un evenement de console (0xC000013A) alors que les serveurs, eux, continuaient ;
+  - si des serveurs repondent deja sur 8100 et 8101, il les surveille au lieu d'en lancer d'autres ;
   - une seule instance (verrou sur 127.0.0.1:8199) ;
   - journal : data\\lanceur.log (au-dela de 20 Mo -> data\\lanceur.old.log) ;
   - arret VOLONTAIRE : creer le fichier data\\arret_serveurs (poste\\arreter.cmd) ; il est efface au demarrage suivant.
@@ -51,6 +53,17 @@ def tourner_journal():
         pass
 
 
+def serveurs_deja_la():
+    """Les deux ports repondent deja (serveurs lances hors superviseur, ou par un superviseur disparu) ?"""
+    for port in (8100, 8101):
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=2):
+                pass
+        except OSError:
+            return False
+    return True
+
+
 def main():
     for sig in ("SIGINT", "SIGBREAK"):
         if hasattr(signal, sig):
@@ -68,11 +81,21 @@ def main():
         pass
     ecrire("superviseur demarre (pid %d)" % os.getpid())
     rapides = 0
+    adopte = False
     drapeaux = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     while True:
         if os.path.exists(DRAPEAU_ARRET):
             ecrire("arret volontaire demande : superviseur arrete")
             return 0
+        # 01/12 : des serveurs tournent deja (superviseur precedent tue, lancement manuel) : on ne lance pas un
+        # 2e lanceur (il echouerait sur les ports) ; on attend qu'ils s'arretent, puis on prend le relais.
+        if serveurs_deja_la():
+            if not adopte:
+                ecrire("serveurs deja en service : surveillance, relance quand ils s'arreteront")
+                adopte = True
+            time.sleep(15)
+            continue
+        adopte = False
         tourner_journal()
         ecrire("demarrage des serveurs (lanceur.py)")
         debut = time.time()

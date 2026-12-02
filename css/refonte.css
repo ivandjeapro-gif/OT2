@@ -4019,3 +4019,111 @@ html[data-role="viewer"] #page-live .lv-grille { grid-template-columns: minmax(0
     .menu-bar .sync-pill .sync-pill-txt { display: none !important; }
     .menu-bar .r-site-chip { max-width: 110px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
 }
+
+/* ============================================================
+   71. PAGE SYNC — « Santé de la synchronisation » (28/11)
+   Les blocs de html/sync.html (.r-statusband, .r-metric, .r-tablehead, .r-secours) n'avaient AUCUN style : la page
+   s'affichait en texte brut. Habillage d'après la maquette ; états posés par js/server-ui.js :
+   .r-statusband.is-ok / is-warn / is-ko, .r-metric.is-ko, .sync-etat-ok / warn / err / muted.
+   ============================================================ */
+#page-sync { --sy-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; --sy-lien: #2a6fb0; }
+
+/* --- bandeau d'état global --- */
+#page-sync .r-statusband {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 24px;
+    position: relative;
+    margin-top: 22px;
+    padding: 22px 24px;
+    border-radius: 6px;
+    background: #e7ede4;
+    border: 1px solid transparent;
+}
+#page-sync .r-statusband-dot { position: absolute; left: 25px; top: 27px; width: 8px; height: 8px; border-radius: 50%; background: #2f6b45; }
+#page-sync .r-statusband-body { min-width: 0; }
+#page-sync .r-statusband-eyebrow { padding-left: 22px; font-family: var(--sy-mono); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--r-text); }
+#page-sync .r-statusband-title { margin-top: 10px; font-size: 27px; font-weight: 500; letter-spacing: -0.4px; line-height: 1.2; color: var(--r-text); }
+#page-sync .r-statusband-meta { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--sy-lien); }
+#page-sync .r-statusband-meta span + span::before { content: "/"; margin: 0 14px; color: var(--r-text-3); }
+#page-sync .r-statusband-meta span.coupe { color: var(--r-red); }
+#page-sync .r-statusband.is-warn { background: #f8efd3; }
+#page-sync .r-statusband.is-warn .r-statusband-dot { background: #b98b00; }
+#page-sync .r-statusband.is-ko { background: var(--r-red-soft); border-color: #f3c7c2; }
+#page-sync .r-statusband.is-ko .r-statusband-dot { background: var(--r-red); }
+
+#page-sync [hidden] { display: none !important; }
+
+/* boutons de la page : rectangles sombres / clairs de la maquette */
+#page-sync .r-btn-dark,
+#page-sync .r-btn-ghost {
+    display: inline-flex; align-items: center; justify-content: flex-start;
+    min-width: 200px; height: 42px; padding: 0 16px;
+    border-radius: 4px; font-family: inherit; font-size: 13px; font-weight: 500; letter-spacing: 0; cursor: pointer;
+}
+#page-sync .r-btn-dark { background: var(--r-bg-deep); border: 1px solid var(--r-bg-deep); color: #f4f2ea; }
+#page-sync .r-btn-ghost { background: #fff; border: 1px solid var(--r-border); color: var(--r-text); }
+#page-sync .r-btn-ghost:hover { border-color: var(--r-border-strong); }
+#page-sync .r-btn-dark:disabled,
+#page-sync .r-btn-ghost:disabled { opacity: 0.6; cursor: default; }
+
+/* --- trois mesures --- */
+#page-sync .r-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 38px; }
+#page-sync .r-metric { padding: 6px 24px 22px; border-left: 1px solid var(--r-border); min-width: 0; }
+#page-sync .r-metric-label { font-family: var(--sy-mono); font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--r-text-2); }
+#page-sync .r-metric-value { margin-top: 16px; font-size: 27px; font-weight: 500; letter-spacing: -0.3px; line-height: 1.15; color: var(--r-text); overflow-wrap: anywhere; }
+#page-sync #syncTime { font-family: var(--sy-mono); font-weight: 400; letter-spacing: 0; }
+#page-sync .r-metric-sub { margin-top: 14px; font-size: 12.5px; color: var(--r-text-2); }
+#page-sync .r-metric.is-ko .r-metric-value { color: var(--r-red); }
+
+/* --- tableau par entité --- */
+#page-sync .r-tablehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 38px 0 12px; }
+#page-sync .r-tablesubtitle { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: var(--r-text); }
+#page-sync .r-tablehead-note { font-size: 12px; color: var(--r-text-2); }
+#page-sync .r-panel { padding: 0; background: transparent; border: 0; border-radius: 0; overflow-x: auto; }
+#page-sync .sync-table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--r-text); }
+#page-sync .sync-table th {
+    padding: 14px 16px; text-align: left; background: transparent;
+    font-family: var(--sy-mono); font-size: 9.5px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--r-text-2); border-bottom: 1px solid var(--r-border-strong); white-space: nowrap;
+}
+#page-sync .sync-table td { padding: 15px 16px; border: 0; vertical-align: middle; background: transparent; color: var(--r-text); }
+#page-sync .sync-table tbody tr.sync-ligne:nth-of-type(odd) td { background: rgba(0, 0, 0, 0.022); }
+#page-sync .sync-table tbody tr:first-child td { border-top: 8px solid transparent; background-clip: padding-box; }
+#page-sync .sync-table td.strong { font-weight: 500; }
+#page-sync .sync-table td.muted { color: var(--r-text-2); }
+#page-sync .sync-table .sync-heure { font-family: var(--sy-mono); font-size: 12.5px; color: var(--r-text-2); }
+#page-sync .sync-etat { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; white-space: nowrap; }
+#page-sync .sync-etat i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+#page-sync .sync-etat-ok { color: #2f6b45; }
+#page-sync .sync-etat-warn { color: #8a6500; }
+#page-sync .sync-etat-err { color: var(--r-red); }
+#page-sync .sync-etat-muted { color: var(--r-text-3); }
+#page-sync .sync-detail-btn { padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--sy-lien); cursor: pointer; white-space: nowrap; }
+#page-sync .sync-detail-btn:hover { text-decoration: underline; }
+#page-sync .sync-detail-btn span { margin-left: 6px; }
+#page-sync .sync-table tr.sync-detail td { padding: 0 16px 16px; font-size: 13px; color: var(--r-text-2); background: transparent; }
+#page-sync .sync-table tr.sync-ligne.ouvert td { background: rgba(0, 0, 0, 0.022); }
+#page-sync .badge-mod { margin-left: 8px; padding: 1px 7px; border-radius: 4px; background: #f8efd3; color: #7a5b00; font-size: 11px; font-weight: 500; }
+
+/* --- actions de secours --- */
+#page-sync .r-secours {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 24px;
+    margin-top: 46px; padding: 26px 24px; border-radius: 6px; background: #f1ede2;
+}
+#page-sync .r-secours-title { font-size: 20px; font-weight: 500; letter-spacing: -0.2px; color: var(--r-text); }
+#page-sync .r-secours-desc { margin-top: 14px; font-size: 13px; color: var(--r-text-2); }
+#page-sync .r-secours-warn { margin-top: 22px; font-size: 12px; color: var(--r-text-2); }
+#page-sync .r-secours-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+#page-sync #pushGasStatus { margin-top: 10px; font-size: 12.5px; }
+
+@media (max-width: 900px) {
+    #page-sync .r-statusband, #page-sync .r-secours { grid-template-columns: minmax(0, 1fr); }
+    #page-sync .r-metrics { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+    #page-sync .r-metric { padding: 14px 16px; border-left: 0; border-top: 1px solid var(--r-border); }
+    #page-sync .r-statusband-title { font-size: 22px; }
+    #page-sync .r-tablehead { flex-direction: column; align-items: flex-start; gap: 4px; }
+    #page-sync .sync-table { min-width: 620px; }
+    #page-sync .r-btn-dark, #page-sync .r-btn-ghost { min-width: 0; flex: 1 1 180px; }
+}

@@ -69,9 +69,9 @@
                     <div class="r-statusband" id="syncSante">
                         <span class="r-statusband-dot"></span>
                         <div class="r-statusband-body">
-                            <div class="r-statusband-eyebrow">Données cohérentes</div>
-                            <div class="r-statusband-title" id="syncSanteTxt">Vérification...</div>
-                            <div class="r-statusband-meta">
+                            <div class="r-statusband-eyebrow" id="syncSanteEyebrow">Vérification</div>
+                            <div class="r-statusband-title" id="syncSanteTxt">Vérification en cours…</div>
+                            <div class="r-statusband-meta" id="syncSanteMeta">
                                 <span>Cloud 5 s</span>
                                 <span>LAN temps réel</span>
                                 <span>Relais Office toujours actif</span>
@@ -87,12 +87,12 @@
                         <div class="r-metric" id="syncCardTime">
                             <div class="r-metric-label">Dernière synchro</div>
                             <div class="r-metric-value" id="syncTime">—</div>
-                            <div class="r-metric-sub">Échange réussi</div>
+                            <div class="r-metric-sub" id="syncTimeSub">—</div>
                         </div>
                         <div class="r-metric" id="syncCardServer">
                             <div class="r-metric-label">Serveur</div>
                             <div class="r-metric-value" id="syncServer">—</div>
-                            <div class="r-metric-sub">Server_OT · Google Apps Script</div>
+                            <div class="r-metric-sub">Serveur_OT · Google Apps Script</div>
                         </div>
                         <div class="r-metric" id="syncCardDb">
                             <div class="r-metric-label">Base de données</div>
@@ -120,7 +120,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td colspan="6" class="muted">Vérification...</td></tr>
+                                <tr><td colspan="6" class="muted">Vérification en cours…</td></tr>
                             </tbody>
                         </table>
                     </div>

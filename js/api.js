@@ -147,7 +147,8 @@
     testGas: (gasUrl) => request('POST', '/api/gas/test', gasUrl ? { gas_url: gasUrl } : {}),
     pullGas: (sheet) => request('POST', '/api/gas/pull', sheet ? { sheet } : {}),
     pushGas: (datasets) => request('POST', '/api/gas/push', { datasets: datasets || null }),
-    gasStatus: () => request('GET', '/api/gas/status'),
+    // live=false : dernier etat connu du serveur (instantane) ; live=true : relecture de Google (lente, jusqu'a 1 min)
+    gasStatus: (live) => request('GET', '/api/gas/status' + (live === false ? '?live=0' : '')),
     migrateGas: () => request('POST', '/api/gas/migrate'),
     diagnosticGas: () => request('GET', '/api/gas/diagnostic'),
     gasNotification: (profil, message) => request('POST', '/api/gas/notification', { profil, message }),

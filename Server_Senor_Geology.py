@@ -5056,6 +5056,8 @@ def sg_vider_file(force=False):
 BLAST_META_FIELDS = ("nom", "name_base", "name_dxf", "name_geosum", "name_survey",
                      "name_map", "map_url", "source_nom", "destination", "bench",
                      "heading", "flitch", "plan_date", "scale", "page_label")
+# champs gardes par la passerelle seulement (jamais envoyes a Serveur_OT) : exclus de la comparaison local / en ligne
+CHAMPS_LOCAUX_SEULEMENT = ("name_base",)
 
 
 # ------------------------------------------ miroir des blasts vers Serveur_OT --
@@ -5384,6 +5386,11 @@ def ot_comparer(conn, distant=None):
         if len(a["_blocs"]) != len(_blocs_valides(b)):
             ecarts.append("nombre de blocs")
         for champ in BLAST_META_FIELDS:
+            # 01/12 : name_base (fichier CSV de base) n'existe QUE sur la passerelle : Serveur_OT ne le range pas.
+            # Le comparer signalait une divergence permanente sur chaque blast importe avec un fichier de base
+            # (page Sync : « 8 divergents » alors que rien ne differe en ligne).
+            if champ in CHAMPS_LOCAUX_SEULEMENT:
+                continue
             if _norme_champ(champ, a.get(champ)) != _norme_champ(champ, b.get(champ)):
                 ecarts.append(champ)
         if ecarts:

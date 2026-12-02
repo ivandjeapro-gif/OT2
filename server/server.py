@@ -2393,6 +2393,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, {"ok": False, "datasets": datasets,
                                             "erreur": "gas_url non configure"})
 
+                # 29/11 : `reps` n'existait qu'en lecture « live » : ?live=0 (dernier etat connu) plantait en 500
+                # (« cannot access local variable 'reps' »).
+                reps = None
                 if self._qs().get("live", ["1"])[0] != "0":
                     # Un seul lot d'appels GAS en parallele, puis comparaison
                     # locale : AUCUNE ecriture pendant la boucle (une
@@ -2450,8 +2453,9 @@ class Handler(BaseHTTPRequestHandler):
                                 nl = len(blasts.get("seulement_local") or [])
                                 nol = len(blasts.get("seulement_en_ligne") or [])
                                 ndv = len(blasts.get("divergents") or [])
-                                local = len(local)  # compteur local_canon
-                                remote = local - nl + nol  # equivalent cote online
+                                # 29/11 : « local = len(local) » faisait de `local` une variable de cette fonction :
+                                # UnboundLocalError, donc 500 sur TOUTE la lecture de l'etat (page Sync « hors
+                                # ligne »). Aligne = cote en ligne identique au local.
                                 if diff.get("aligne"):
                                     return local, ""
                                 return None, ("%d local(s) seul(s), %d en ligne seul(s), "
@@ -2497,7 +2501,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Sync ne « voyait » pas les excavatrices. On decompose la
                 # flotte (locale ET en ligne) en deux lignes derivees.
                 ref_flotte = (reps["referentiels"]["data"] or {}).get("dts") \
-                    if reps["referentiels"]["ok"] else None
+                    if reps and reps["referentiels"]["ok"] else None
                 datasets.extend(_flotte_detail(
                     conn, canon_flotte(ref_flotte) if ref_flotte is not None else None))
                 return self._json(200, {"ok": True, "datasets": datasets})
