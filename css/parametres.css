@@ -468,3 +468,57 @@
 .pm-radio-carte .pm-gnss-champs { align-items: flex-end; }
 .pm-radio-btn { height: 42px; padding: 0 22px; }
 .pm-radio-carte select:disabled { opacity: .55; }
+
+/* =====================================================================
+ * 02/12 — réorganisation de Settings
+ *  - onglet Connexion : UNE section à la fois (le menu de gauche choisit) ;
+ *  - section « Affectation & alertes » (réglages métier), pied « Enregistrer » dans chaque section ;
+ *  - tableau « ce que voit chaque profil » ;
+ *  - téléphone et tablette.
+ * ===================================================================== */
+.pm-carte[hidden] { display: none; }
+.pm-cx-lien[aria-current="true"] { background: var(--pm-beige); font-weight: 600; }
+
+.pm-lien-sync { text-decoration: none; white-space: nowrap; }
+
+/* blocs successifs d'une même section, et pied d'enregistrement */
+.pm-carte .pm-bloc-suite { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--pm-beige-2); }
+.pm-carte .pm-pied-section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--pm-beige-2); }
+.pm-carte .account-status.ok, .pm-carte .account-status.success { color: #1f7a45; }
+.pm-carte .account-status.err, .pm-carte .account-status.error { color: #b42323; }
+
+/* ce que voit chaque profil */
+.pm-profils { display: grid; gap: 0; margin: 0 0 4px; border-radius: 2px; overflow: hidden; background: #fff; }
+.pm-profils > div { display: grid; grid-template-columns: 150px minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 13px 16px; border-top: 1px solid var(--pm-beige); font-size: 13.5px; line-height: 1.45; color: var(--pm-gris); }
+.pm-profils > div:first-child { border-top: 0; }
+.pm-profils b { font-weight: 600; color: var(--pm-encre); }
+.pm-profils .pm-profils-tete { background: var(--pm-beige-2); font-family: var(--pm-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--pm-gris); padding-top: 10px; padding-bottom: 10px; }
+
+/* --- tablette et téléphone --- */
+@media (max-width: 1100px) {
+    /* le menu des sections devient une rangée d'onglets défilable */
+    .pm-cx-nav { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 6px; scrollbar-width: thin; }
+    .pm-cx-lien { flex: 0 0 auto; white-space: nowrap; }
+    .pm-cx-note { display: none; }
+}
+@media (max-width: 760px) {
+    /* les quatre onglets restent sur une rangée, deux par deux */
+    #page-settings #settingsOnglets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    #page-settings #settingsOnglets .onglet { width: auto; min-width: 0; justify-content: center; padding-left: 8px; padding-right: 8px; }
+    #page-settings .sync-bandeau { flex-wrap: wrap; row-gap: 10px; }
+    #page-settings .sync-bandeau .sync-action { width: 100%; }
+    #page-settings .pm-lien-sync { width: 100%; justify-content: center; }
+    .pm-carte { padding: 20px 14px 22px; }
+    .pm-carte > h2 { font-size: 20px; margin-bottom: 18px; }
+    .pm-grille3 { grid-template-columns: minmax(0, 1fr); }
+    .pm-carte .ot-actions, .pm-carte .cfg-actions { flex-direction: column; align-items: stretch; }
+    .pm-carte .ot-actions > *, .pm-carte .cfg-actions > * { width: 100%; justify-content: center; }
+    .pm-carte input, .pm-carte select { max-width: 100%; }
+    .pm-profils > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .pm-profils .pm-profils-tete { display: none; }
+    #page-settings .account-add-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .pm-barre { flex-wrap: wrap; }
+    .pm-barre-texte { flex: 1 1 100%; }
+    .pm-barre .pm-btn-sombre, .pm-barre .pm-btn-clair { flex: 1 1 0; min-width: 0; }
+    .pm-flotte-cols, .pm-gnss-cartes, .pm-apk-grille { grid-template-columns: minmax(0, 1fr) !important; }
+}

@@ -2311,32 +2311,63 @@
     barre.addEventListener('click', () => setTimeout(majBarre, 0));
     majBarre();
 
+    // 02/12 : UNE section a la fois (avant : six sections empilees, pres de 5000 px a faire defiler). Le menu de
+    // gauche choisit la section affichee ; la derniere ouverte est retenue pour l'onglet du navigateur.
     const menu = document.getElementById('pmCxNav');
     if (menu) {
       const liens = Array.from(menu.querySelectorAll('.pm-cx-lien'));
-      const sections = liens.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-      const marquer = (id) => liens.forEach((a) => a.classList.toggle('actif', a.getAttribute('href') === '#' + id));
+      const sectionDe = (a) => {
+        const c = document.querySelector(a.getAttribute('href'));
+        return c ? (c.closest('.pm-carte') || c) : null;      // « #cx-passerelle » est le titre de sa section
+      };
+      const montrer = (a, defiler) => {
+        const cible = sectionDe(a);
+        if (!cible) return;
+        liens.forEach((l) => {
+          const sec = sectionDe(l);
+          const actif = l === a;
+          l.classList.toggle('actif', actif);
+          if (actif) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+          if (sec) sec.hidden = !actif;
+        });
+        try { sessionStorage.setItem('oreTrackingSettingsSection', a.getAttribute('href')); } catch (e) { /* stockage indisponible */ }
+        // ecran etroit : le menu est une rangee defilable, la section choisie y reste visible
+        if (a.scrollIntoView) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (defiler) {
+          const conteneur = document.querySelector('.content');
+          if (conteneur && conteneur.scrollTo) conteneur.scrollTo({ top: 0 });
+        }
+      };
       menu.addEventListener('click', (e) => {
         const a = e.target.closest('.pm-cx-lien');
         if (!a) return;
         e.preventDefault();
-        const cible = document.querySelector(a.getAttribute('href'));
-        if (cible) { cible.scrollIntoView({ behavior: 'smooth', block: 'start' }); marquer(cible.id); }
+        montrer(a, true);
       });
-      // section visible = celle dont le haut est le plus proche du haut de la zone de defilement
-      const conteneur = document.querySelector('.content');
-      const defile = conteneur && /(auto|scroll)/.test(getComputedStyle(conteneur).overflowY) ? conteneur : window;
-      const surDefilement = () => {
-        const haut = defile === window ? 0 : defile.getBoundingClientRect().top;
-        let choisie = sections[0];
-        sections.forEach((sec) => { if (sec.getBoundingClientRect().top - haut <= 90) choisie = sec; });
-        if (choisie) marquer(choisie.id === 'panelRelais' ? 'cx-passerelle' : choisie.id);
-      };
-      defile.addEventListener('scroll', surDefilement, { passive: true });
+      let voulu = '';
+      try { voulu = sessionStorage.getItem('oreTrackingSettingsSection') || ''; } catch (e) { /* idem */ }
+      if (location.hash && liens.some((l) => l.getAttribute('href') === location.hash)) voulu = location.hash;
+      montrer(liens.find((l) => l.getAttribute('href') === voulu) || liens[0], false);
     }
+    // 02/12 : boutons « Enregistrer » places dans une autre section que le bouton d'origine (data-declenche), et
+    // message de resultat recopie a cote (data-miroir) : le reglage se sauvegarde la ou on le modifie.
+    document.querySelectorAll('#page-settings [data-declenche]').forEach((b) => {
+      b.addEventListener('click', () => { const o = document.querySelector(b.dataset.declenche); if (o) o.click(); });
+    });
+    document.querySelectorAll('#page-settings [data-miroir]').forEach((m) => {
+      const src = document.querySelector(m.dataset.miroir);
+      if (!src) return;
+      const copier = () => {
+        m.textContent = src.textContent;
+        const etat = ['ok', 'err', 'error', 'success', 'warn'].filter((c) => src.classList.contains(c));
+        m.className = 'account-status' + (etat.length ? ' ' + etat.join(' ') : '');
+      };
+      new MutationObserver(copier).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      copier();
+    });
     // Enregistrer : declenche l'enregistrement des seules sections modifiees (chacune garde sa propre logique et son statut)
     const sales = new Set();
-    document.querySelectorAll('#page-settings .pm-carte[data-groupe]').forEach((c) => {
+    document.querySelectorAll('#page-settings [data-groupe]').forEach((c) => {
       const g = c.dataset.groupe;
       c.addEventListener('input', () => sales.add(g));
       c.addEventListener('change', () => sales.add(g));

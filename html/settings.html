@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../css/refonte.css" />
     <link rel="expect" href="#sidebar" blocking="render" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="../vendor/fontawesome/webfonts/fa-solid-900.woff2" />
-    <link rel="stylesheet" href="../css/parametres.css" />
+    <link rel="stylesheet" href="../css/parametres.css?v=20261202b" />
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
 </head>
 <body>
@@ -74,13 +74,12 @@
                     <div class="sync-bandeau r-syncband" id="syncBandeau">
                         <span class="sync-dot" id="syncDot"></span>
                         <span class="pm-sync-txt">
-                            <span id="syncTexte">Verification de la synchronisation...</span>
+                            <span id="syncTexte">Vérification de la synchronisation…</span>
                             <small id="syncDetail"></small>
                         </span>
                         <span class="sync-action">
-                            <button type="button" class="team-btn" id="btnSyncMaintenant" title="Synchroniser maintenant">
-                                Synchroniser maintenant
-                            </button>
+                            <!-- 02/12 : « Synchroniser maintenant » faisait doublon avec la page Sync -->
+                            <a class="team-btn pm-lien-sync" href="sync.html">Voir l'état de la synchronisation</a>
                         </span>
                     </div>
 
@@ -99,10 +98,11 @@
                             <a href="#cx-preferences" class="pm-cx-lien actif"><span class="pm-cx-n">01</span><span>Préférences</span></a>
                             <a href="#cx-serveur-ot" class="pm-cx-lien"><span class="pm-cx-n">02</span><span>Serveur_OT</span></a>
                             <a href="#cx-passerelle" class="pm-cx-lien"><span class="pm-cx-n">03</span><span>Passerelle :8101</span></a>
-                            <a href="#cx-api" class="pm-cx-lien"><span class="pm-cx-n">04</span><span>Connexion API</span></a>
-                            <a href="#cx-sync" class="pm-cx-lien"><span class="pm-cx-n">05</span><span>Synchronisations</span></a>
-                            <a href="#cx-securite" class="pm-cx-lien"><span class="pm-cx-n">06</span><span>Sécurité</span></a>
-                                <p class="pm-cx-note">6 sections · défilement vertical</p>
+                            <a href="#cx-affectation" class="pm-cx-lien"><span class="pm-cx-n">04</span><span>Affectation &amp; alertes</span></a>
+                            <a href="#cx-api" class="pm-cx-lien"><span class="pm-cx-n">05</span><span>Connexion API</span></a>
+                            <a href="#cx-sync" class="pm-cx-lien"><span class="pm-cx-n">06</span><span>Synchronisations</span></a>
+                            <a href="#cx-securite" class="pm-cx-lien"><span class="pm-cx-n">07</span><span>Comptes &amp; profils</span></a>
+                                <p class="pm-cx-note">7 sections · une à la fois</p>
                                 <p class="pm-cx-note">Les jetons restent masqués.</p>
                             </nav>
                             <div class="pm-cx-cartes">
@@ -111,22 +111,28 @@
                             <section class="pm-carte" id="cx-preferences">
                                 <h2><span>01 /</span> Préférences</h2>
                             <div class="pm-grille3">
-                                <label class="pm-champ"><span class="lbl" data-i18n>Theme</span><select class="form-select" id="cfgTheme"><option value="dark" selected>Sombre</option><option value="midnight">Minuit</option></select></label>
-                                <label class="pm-champ"><span class="lbl" data-i18n>Langue</span><select class="form-select" id="cfgLang"><option value="fr" selected>Francais</option><option value="en">English</option></select></label>
-                                <label class="pm-champ"><span class="lbl" data-i18n>Unites</span><select class="form-select" id="cfgUnits"><option value="metric" selected>Tonnes / °C / Litres</option><option value="imperial">KG / °F / Gallons</option></select></label>
+                                <label class="pm-champ"><span class="lbl" data-i18n>Thème</span><select class="form-select" id="cfgTheme"><option value="dark" selected>Sombre</option><option value="midnight">Minuit</option></select></label>
+                                <label class="pm-champ"><span class="lbl" data-i18n>Langue</span><select class="form-select" id="cfgLang"><option value="fr" selected>Français</option><option value="en">English</option></select></label>
+                                <label class="pm-champ"><span class="lbl" data-i18n>Unités</span><select class="form-select" id="cfgUnits"><option value="metric" selected>Tonnes / °C / Litres</option><option value="imperial">KG / °F / Gallons</option></select></label>
                                 <label class="pm-champ"><span class="lbl" data-i18n>Fuseau horaire</span><select class="form-select" id="cfgTimezone"><option value="UTC">UTC</option><option value="Europe/Paris" selected>Europe/Paris</option><option value="Africa/Lagos">Africa/Lagos (WAT)</option><option value="Africa/Douala">Africa/Douala</option><option value="Africa/Johannesburg">Africa/Johannesburg</option><option value="America/Toronto">America/Toronto</option><option value="Australia/Perth">Australia/Perth</option></select></label>
                                 <label class="pm-champ"><span class="lbl" data-i18n>Taille police (%)</span><input type="number" class="form-input" id="cfgFontSize" min="70" max="150" step="5" value="100" /></label>
                                 <label class="pm-champ"><span class="lbl" data-i18n>Format date</span><select class="form-select" id="cfgDateFormat"><option value="dd/mm/yyyy" selected>JJ/MM/AAAA</option><option value="mm/dd/yyyy">MM/JJ/AAAA</option><option value="yyyy-mm-dd">AAAA-MM-JJ</option></select></label>
                                 <label class="pm-champ"><span class="lbl" data-i18n>Format nombre</span><select class="form-select" id="cfgNumberFormat"><option value="comma" selected>Virgule (45,2)</option><option value="dot">Point (45.2)</option></select></label>
                                 <label class="pm-champ"><span class="lbl" data-i18n>Page d'accueil</span><select class="form-select" id="cfgHomePage"><option value="home" selected>Home</option><option value="live">Live</option><option value="alerts">Alerts</option><option value="inbox">Inbox</option></select></label>
-                                <label class="pm-champ"><span class="lbl" data-i18n>Rafraichissement (sec)</span><input type="number" class="form-input" id="cfgRefresh" min="1" max="300" step="1" value="5" /></label>
+                                <label class="pm-champ"><span class="lbl" data-i18n>Rafraîchissement (s)</span><input type="number" class="form-input" id="cfgRefresh" min="1" max="300" step="1" value="5" /></label>
                             </div>
                             <div class="pm-cases">
                                 <label class="pm-case"><input type="checkbox" id="cfgAnimations" checked /><span data-i18n>Animations</span></label>
-                                <label class="pm-case"><input type="checkbox" id="cfgHighContrast" /><span data-i18n>Contraste eleve</span></label>
-                                <label class="pm-case"><input type="checkbox" id="cfgReducedMotion" /><span data-i18n>Mouvement reduit</span></label>
+                                <label class="pm-case"><input type="checkbox" id="cfgHighContrast" /><span data-i18n>Contraste élevé</span></label>
+                                <label class="pm-case"><input type="checkbox" id="cfgReducedMotion" /><span data-i18n>Mouvement réduit</span></label>
                                 <label class="pm-case"><input type="checkbox" id="cfgSound" /><span data-i18n>Notifications sonores</span></label>
                             </div>
+                                <div class="settings-form pm-pied-section">
+                                    <div class="ot-actions">
+                                        <button type="button" class="ot-btn ot-btn-primaire" data-declenche="#btnSaveConfig">Enregistrer</button>
+                                    </div>
+                                    <div class="account-status" data-miroir="#cfgStatus"></div>
+                                </div>
                             </section>
 
                             <!-- 02 SERVEUR_OT (Apps Script) : point unique de configuration -->
@@ -137,16 +143,16 @@
                                          compte dans l'ID de dossier et un mot de passe enregistre
                                          dans le jeton (constate en test). -->
                                     <div class="form-row form-row-block">
-                                        <label for="otUrl">URL de deploiement (/exec)</label>
+                                        <label for="otUrl">URL de déploiement (/exec)</label>
                                         <input type="text" class="form-input form-input-wide" id="otUrl"
                                                name="ot-deploy-url" placeholder="https://script.google.com/macros/s/XXXX/exec"
                                                spellcheck="false" autocomplete="off"
                                                data-lpignore="true" data-1p-ignore />
                                     </div>
                                     <div class="form-row form-row-block">
-                                        <label for="otToken">Jeton partage</label>
+                                        <label for="otToken">Jeton partagé</label>
                                         <input type="password" class="form-input form-input-wide" id="otToken"
-                                               name="ot-shared-token" placeholder="jeton partage avec les tablettes"
+                                               name="ot-shared-token" placeholder="jeton partagé avec les tablettes"
                                                spellcheck="false" autocomplete="new-password"
                                                data-lpignore="true" data-1p-ignore />
                                     </div>
@@ -162,7 +168,7 @@
                                          ou Azure). Ici on choisit seulement QUEL serveur la page
                                          Dig Plan interroge. -->
                                     <div class="form-row form-row-block">
-                                        <label for="otBackendPage">La page Dig Plan lit et ecrit sur</label>
+                                        <label for="otBackendPage">La page Dig Plan lit et écrit sur</label>
                                         <select class="form-select" id="otBackendPage">
                                             <option value="sg">La passerelle locale (Senor Geology :8101)</option>
                                             <option value="ot">Serveur_OT (en ligne)</option>
@@ -171,8 +177,8 @@
                                     <div class="ot-actions">
                                         <button type="button" class="ot-btn ot-btn-primaire" id="btnOtSave">Enregistrer</button>
                                         <button type="button" class="ot-btn" id="btnOtTest">Tester la connexion</button>
-                                        <button type="button" class="ot-btn" id="btnOtInitDrive">Creer l'arborescence Drive</button>
-                                        <button type="button" class="ot-btn" id="btnOtPushRef">Pousser le referentiel</button>
+                                        <button type="button" class="ot-btn" id="btnOtInitDrive">Créer l'arborescence Drive</button>
+                                        <button type="button" class="ot-btn" id="btnOtPushRef">Pousser le référentiel</button>
                                         <button type="button" class="ot-btn" id="btnOtPushPistes">Pousser les pistes</button>
                                     </div>
                                     <div class="account-status" id="otStatus"></div>
@@ -182,14 +188,14 @@
 
                             <!-- 03 LIAISONS DE LA PASSERELLE (:8101) : ses propres reglages, enregistres dans SA base -->
                             <section class="pm-carte" id="panelRelais" data-groupe="relais">
-                                <h2 id="cx-passerelle"><span>03 /</span> Passerelle :8101 · envois vers OT et SG</h2>
+                                <h2 id="cx-passerelle"><span>03 /</span> Passerelle :8101 · liaisons vers OT et SG</h2>
                                 <div class="settings-form">
-                                    <p class="relais-aide">Utilisees par la passerelle pour envoyer evenements, alertes et
-                                        positions. Un jeton laisse vide n'est pas modifie.</p>
+                                    <p class="relais-aide">Utilisées par la passerelle pour envoyer événements, alertes et
+                                        positions. Un jeton laissé vide n'est pas modifié.</p>
                                     <div class="relais-env" id="relaisEnv" hidden></div>
                                     <h4 class="relais-titre">Serveur_OT (bureau)</h4>
                                     <div class="form-row form-row-block">
-                                        <label for="relaisOfficeUrl">URL de deploiement (/exec)</label>
+                                        <label for="relaisOfficeUrl">URL de déploiement (/exec)</label>
                                         <input type="text" class="form-input form-input-wide" id="relaisOfficeUrl"
                                                name="relais-office-url" placeholder="https://script.google.com/macros/s/XXXX/exec"
                                                spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore />
@@ -197,12 +203,12 @@
                                     <div class="form-row form-row-block">
                                         <label for="relaisOfficeToken">Jeton <span class="relais-empreinte" id="relaisOfficeEmpreinte"></span></label>
                                         <input type="password" class="form-input form-input-wide" id="relaisOfficeToken"
-                                               name="relais-office-token" placeholder="laisser vide pour conserver le jeton enregistre"
+                                               name="relais-office-token" placeholder="laisser vide pour conserver le jeton enregistré"
                                                spellcheck="false" autocomplete="new-password" data-lpignore="true" data-1p-ignore />
                                     </div>
                                     <h4 class="relais-titre">Serveur_SG (affectation)</h4>
                                     <div class="form-row form-row-block">
-                                        <label for="relaisSgUrl">URL de deploiement (/exec)</label>
+                                        <label for="relaisSgUrl">URL de déploiement (/exec)</label>
                                         <input type="text" class="form-input form-input-wide" id="relaisSgUrl"
                                                name="relais-sg-url" placeholder="https://script.google.com/macros/s/XXXX/exec"
                                                spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore />
@@ -210,7 +216,7 @@
                                     <div class="form-row form-row-block">
                                         <label for="relaisSgToken">Jeton <span class="relais-empreinte" id="relaisSgEmpreinte"></span></label>
                                         <input type="password" class="form-input form-input-wide" id="relaisSgToken"
-                                               name="relais-sg-token" placeholder="laisser vide pour conserver le jeton enregistre"
+                                               name="relais-sg-token" placeholder="laisser vide pour conserver le jeton enregistré"
                                                spellcheck="false" autocomplete="new-password" data-lpignore="true" data-1p-ignore />
                                     </div>
                                     <div class="form-row">
@@ -218,76 +224,20 @@
                                         <input type="number" class="form-input" id="relaisSgIntervalle" min="5" max="3600" step="1" />
                                     </div>
                                     <div class="form-row">
-                                        <label for="relaisRemonteesIntervalle">Lecture des positions des DT (onglet remontees) toutes les (s)</label>
+                                        <label for="relaisRemonteesIntervalle">Lecture des positions des DT (onglet remontées) toutes les (s)</label>
                                         <input type="number" class="form-input" id="relaisRemonteesIntervalle" min="5" max="600" step="1" />
                                     </div>
                                     <div class="relais-aide" id="relaisRemonteesEtat"></div>
-                                    <div class="form-row">
-                                        <label for="relaisMargeAffectation">Tolérance autour d'un bloc de minerai pour l'affectation (m)</label>
-                                        <input type="number" class="form-input" id="relaisMargeAffectation" min="0" max="50" step="0.5" />
-                                    </div>
-                                    <div class="relais-aide" id="relaisMargeEtat"></div>
-                                    <div class="form-row">
-                                        <label for="relaisZActif">Z de la pelle dans le choix du flitch</label>
-                                        <select class="form-input" id="relaisZActif">
-                                            <option value="1">Utilisé : écarte les flitches au-dessus de la pelle</option>
-                                            <option value="0">Non utilisé : toujours le flitch actif le plus haut</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-row">
-                                        <label for="relaisZAntenne">Hauteur de l'antenne GNSS des pelles au-dessus du sol (m)</label>
-                                        <input type="number" class="form-input" id="relaisZAntenne" min="0" max="20" step="0.1" />
-                                    </div>
-                                    <div class="form-row">
-                                        <label for="relaisZMarge">Marge avant d'écarter un flitch (m)</label>
-                                        <input type="number" class="form-input" id="relaisZMarge" min="0" max="20" step="0.1" />
-                                    </div>
-                                    <div class="form-row">
-                                        <label for="relaisGeoPrecision">Positions qui décident de l'alerte « mauvaise direction » (tablette DT)</label>
-                                        <select class="form-input" id="relaisGeoPrecision">
-                                            <option value="gnss">GNSS USB, avec ou sans RTK (recommandé)</option>
-                                            <option value="rtk">GNSS RTK seulement (base active)</option>
-                                            <option value="differentiel">GNSS différentiel ou RTK</option>
-                                            <option value="tous">Toute position GNSS ou GPS du téléphone (essais seulement)</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-row">
-                                        <label for="relaisGeoDistance">Distance de franchissement d'un checkpoint ou d'un bord de zone (m)</label>
-                                        <input type="number" class="form-input" id="relaisGeoDistance" min="0.5" max="50" step="0.5" />
-                                    </div>
-                                    <div class="form-row">
-                                        <label for="relaisGeoVitesse">Vitesse minimale pour tenir compte du cap GNSS (km/h)</label>
-                                        <input type="number" class="form-input" id="relaisGeoVitesse" min="0" max="30" step="0.5" />
-                                    </div>
-                                    <div class="relais-aide">Un checkpoint n'est franchi que quand le camion est passé à cette distance de l'autre côté de sa ligne, dans le sens de son déplacement (cap GNSS) ; idem pour entrer dans une zone ou en sortir. Le bruit autour de la ligne ne déclenche plus rien.</div>
-                                    <div class="relais-aide">Par défaut : le flitch actif le plus haut. Le Z (médiane du chargement, valeurs aberrantes rejetées) écarte seulement un flitch dont la cote dépasse le niveau de la pelle (Z − hauteur d'antenne) de plus que la marge : flitch déjà miné mais pas clos. Hauteur 0 = prudent (rien n'est écarté à tort).</div>
                                     <div class="form-row">
                                         <label for="relaisChargementsIntervalle">Lecture de la production (onglet Chargements, KPI du dashboard) toutes les (s)</label>
                                         <input type="number" class="form-input" id="relaisChargementsIntervalle" min="5" max="600" step="1" />
                                     </div>
                                     <div class="relais-aide" id="relaisChargementsEtat"></div>
                                     <div class="form-row">
-                                        <label for="relaisMissionsSource">Création des missions</label>
-                                        <select class="form-input" id="relaisMissionsSource">
-                                            <option value="cloud">Serveur_SG décide (recommandé)</option>
-                                            <option value="local">La passerelle décide</option>
-                                        </select>
-                                    </div>
-                                    <div class="relais-aide" id="relaisMissionsAide"></div>
-                                    <div class="form-row">
                                         <label for="relaisVideosJours">Conservation des vidéos du tracking (jours, 0 = jamais supprimées)</label>
                                         <input type="number" class="form-input" id="relaisVideosJours" min="0" max="3650" step="1" />
                                     </div>
                                     <div class="relais-aide">Les vidéos (Live › Enregistrements) plus anciennes sont supprimées automatiquement du PC de la passerelle ; l'enregistrement en cours n'est jamais touché. Les CSV du tracking sont conservés.</div>
-                                    <div class="form-row">
-                                        <label for="relaisArretCharge">DT chargé à l'arrêt : alerte au bureau après (min, 0 = coupée)</label>
-                                        <input type="number" class="form-input" id="relaisArretCharge" min="0" max="1440" step="0.5" />
-                                    </div>
-                                    <div class="relais-aide">Panne ou départ à la mécanique avec du matériau à bord : DT en mission immobile hors zone de chargement / dumping. Alerte pour le bureau seulement, jamais affichée ni dite sur la tablette du DT.</div>
-                                    <div class="form-row">
-                                        <label for="relaisAlerteRouge">Alerte non vue en rouge apres (min)</label>
-                                        <input type="number" class="form-input" id="relaisAlerteRouge" min="1" max="1440" step="1" />
-                                    </div>
                                     <div class="ot-actions">
                                         <button type="button" class="ot-btn ot-btn-primaire" id="btnRelaisSave">Enregistrer</button>
                                         <button type="button" class="ot-btn" id="btnRelaisTest">Tester les liaisons</button>
@@ -319,20 +269,112 @@
                                 </div>
                             </section>
 
-                            <!-- 04 CONNEXION API -->
+                            <!-- 04 AFFECTATION & ALERTES (02/12) : reglages METIER sortis de « Passerelle » (liaisons) et de
+                                 « Connexion API ». Memes champs, memes id, memes enregistrements : seuls les blocs sont deplaces. -->
+                            <section class="pm-carte" id="cx-affectation">
+                                <h2><span>04 /</span> Affectation &amp; alertes</h2>
+                                <div class="settings-form" data-groupe="relais">
+                                    <p class="relais-aide">Réglages de la passerelle, envoyés aux tablettes DT avec le référentiel.</p>
+                                    <h4 class="relais-titre">Choix du bloc et du flitch au chargement</h4>
+                                    <div class="form-row">
+                                        <label for="relaisMargeAffectation">Tolérance autour d'un bloc de minerai pour l'affectation (m)</label>
+                                        <input type="number" class="form-input" id="relaisMargeAffectation" min="0" max="50" step="0.5" />
+                                    </div>
+                                    <div class="relais-aide" id="relaisMargeEtat"></div>
+                                    <div class="form-row">
+                                        <label for="relaisZActif">Z de la pelle dans le choix du flitch</label>
+                                        <select class="form-input" id="relaisZActif">
+                                            <option value="1">Utilisé : écarte les flitches au-dessus de la pelle</option>
+                                            <option value="0">Non utilisé : toujours le flitch actif le plus haut</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row">
+                                        <label for="relaisZAntenne">Hauteur de l'antenne GNSS des pelles au-dessus du sol (m)</label>
+                                        <input type="number" class="form-input" id="relaisZAntenne" min="0" max="20" step="0.1" />
+                                    </div>
+                                    <div class="form-row">
+                                        <label for="relaisZMarge">Marge avant d'écarter un flitch (m)</label>
+                                        <input type="number" class="form-input" id="relaisZMarge" min="0" max="20" step="0.1" />
+                                    </div>
+                                    <div class="relais-aide">Par défaut : le flitch actif le plus haut. Le Z (médiane du chargement, valeurs aberrantes rejetées) écarte seulement un flitch dont la cote dépasse le niveau de la pelle (Z − hauteur d'antenne) de plus que la marge : flitch déjà miné mais pas clos. Hauteur 0 = prudent (rien n'est écarté à tort).</div>
+                                    <div class="form-row">
+                                        <label for="relaisMissionsSource">Création des missions</label>
+                                        <select class="form-input" id="relaisMissionsSource">
+                                            <option value="cloud">Serveur_SG décide (recommandé)</option>
+                                            <option value="local">La passerelle décide</option>
+                                        </select>
+                                    </div>
+                                    <div class="relais-aide" id="relaisMissionsAide"></div>
+                                    <h4 class="relais-titre">Contrôle de la direction (tablette DT)</h4>
+                                    <div class="form-row">
+                                        <label for="relaisGeoPrecision">Positions qui décident de l'alerte « mauvaise direction » (tablette DT)</label>
+                                        <select class="form-input" id="relaisGeoPrecision">
+                                            <option value="gnss">GNSS USB, avec ou sans RTK (recommandé)</option>
+                                            <option value="rtk">GNSS RTK seulement (base active)</option>
+                                            <option value="differentiel">GNSS différentiel ou RTK</option>
+                                            <option value="tous">Toute position GNSS ou GPS du téléphone (essais seulement)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row">
+                                        <label for="relaisGeoDistance">Distance de franchissement d'un checkpoint ou d'un bord de zone (m)</label>
+                                        <input type="number" class="form-input" id="relaisGeoDistance" min="0.5" max="50" step="0.5" />
+                                    </div>
+                                    <div class="form-row">
+                                        <label for="relaisGeoVitesse">Vitesse minimale pour tenir compte du cap GNSS (km/h)</label>
+                                        <input type="number" class="form-input" id="relaisGeoVitesse" min="0" max="30" step="0.5" />
+                                    </div>
+                                    <div class="relais-aide">Un checkpoint n'est franchi que quand le camion est passé à cette distance de l'autre côté de sa ligne, dans le sens de son déplacement (cap GNSS) ; idem pour entrer dans une zone ou en sortir. Le bruit autour de la ligne ne déclenche plus rien.</div>
+                                    <h4 class="relais-titre">Alertes du bureau</h4>
+                                    <div class="form-row">
+                                        <label for="relaisArretCharge">DT chargé à l'arrêt : alerte au bureau après (min, 0 = coupée)</label>
+                                        <input type="number" class="form-input" id="relaisArretCharge" min="0" max="1440" step="0.5" />
+                                    </div>
+                                    <div class="relais-aide">Panne ou départ à la mécanique avec du matériau à bord : DT en mission immobile hors zone de chargement / dumping. Alerte pour le bureau seulement, jamais affichée ni dite sur la tablette du DT.</div>
+                                    <div class="form-row">
+                                        <label for="relaisAlerteRouge">Alerte non vue en rouge après (min)</label>
+                                        <input type="number" class="form-input" id="relaisAlerteRouge" min="1" max="1440" step="1" />
+                                    </div>
+                                    <div class="ot-actions">
+                                        <button type="button" class="ot-btn ot-btn-primaire" data-declenche="#btnRelaisSave">Enregistrer sur la passerelle</button>
+                                    </div>
+                                    <div class="account-status" data-miroir="#relaisStatus"></div>
+                                </div>
+                                <div class="settings-form pm-bloc-suite" data-groupe="config">
+                                    <h4 class="relais-titre">Production et voyant du site (dashboard)</h4>
+                                    <div class="form-row form-row-block">
+                                        <label for="cfgChargementMoyen">Charge moyenne par voyage (tonnes)</label>
+                                        <input type="number" class="form-input" id="cfgChargementMoyen" min="1" max="500" step="0.5" value="30"
+                                               placeholder="30" />
+                                        <small class="field-hint">Tonnage moyen d'un chargement de camion (truck factor 1). Chaque voyage est comptabilisé : charge moyenne x truck factor. À calibrer selon vos bennes (ex : 1500 = 30 t, 785 = 50 t). Defaut : 30 t.</small>
+                                    </div>
+
+                                    <div class="form-row form-row-block">
+                                        <label for="cfgAlerteRouge">Seuil alerte rouge (minutes)</label>
+                                        <input type="number" class="form-input" id="cfgAlerteRouge" min="1" max="120" step="1" value="10"
+                                               placeholder="10" />
+                                        <small class="field-hint">Une alerte non vue après ce délai passe le voyant du site en rouge (page Home). Défaut : 10 minutes.</small>
+                                    </div>
+                                    <div class="ot-actions">
+                                        <button type="button" class="ot-btn ot-btn-primaire" data-declenche="#btnSaveConfig">Enregistrer</button>
+                                    </div>
+                                    <div class="account-status" data-miroir="#cfgStatus"></div>
+                                </div>
+                            </section>
+
+                            <!-- 05 CONNEXION API -->
                             <section class="pm-carte" id="cx-api" data-groupe="config">
-                                <h2><span>04 /</span> Connexion API</h2>
+                                <h2><span>05 /</span> Connexion API</h2>
                                 <div class="settings-form">
                                     <div class="form-row form-row-block">
                                         <label for="cfgApiUrl">URL API</label>
                                         <input type="text" class="form-input form-input-wide" id="cfgApiUrl"
                                                placeholder="http://192.168.1.100:8100" spellcheck="false" autocomplete="off" />
                                     </div>
-                                    <div class="form-row form-row-block">
-                                        <label for="cfgBackend">Source de donnees</label>
+                                    <!-- une seule source possible : la ligne est masquee, la valeur reste lue par le script -->
+                                    <div class="form-row form-row-block" hidden>
+                                        <label for="cfgBackend">Source de données</label>
                                         <select class="form-select" id="cfgBackend">
-                                            <option value="appscript">Google App Script</option>
-                                            <option value="azure">Azure PostgreSQL (bientot)</option>
+                                            <option value="appscript">Google Apps Script</option>
                                         </select>
                                     </div>
 
@@ -345,85 +387,55 @@
                                                    spellcheck="false" autocomplete="off" />
                                         </div>
                                         <div class="form-row form-row-block">
-                                            <label for="gasToken">Token d'acces</label>
+                                            <label for="gasToken">Jeton d'accès</label>
                                             <input type="password" class="form-input form-input-wide" id="gasToken"
-                                                   placeholder="Optionnel - colle ton token si ton script GAS en verifie un" autocomplete="off" />
-                                            <small class="field-hint">Le token reste sur le serveur, jamais affiche apres enregistrement. Ton script GAS doit verifier <code>payload.token</code> pour qu'il soit utile.</small>
+                                                   placeholder="Facultatif : à coller si le script en vérifie un" autocomplete="off" />
+                                            <small class="field-hint">Le jeton reste sur le serveur, jamais affiché après enregistrement. Le script doit vérifier <code>payload.token</code> pour qu'il soit utile.</small>
                                         </div>
                                         <div class="form-row form-row-block">
-                                            <button type="button" class="btn-action-label" id="btnPullGas" title="Recuperer les donnees depuis Google Sheets">
-                                                <i class="fas fa-cloud-download-alt"></i> Recuperer depuis Google Sheets
+                                            <button type="button" class="btn-action-label" id="btnPullGas" title="Récupérer les données depuis Google Sheets">
+                                                <i class="fas fa-cloud-download-alt"></i> Récupérer depuis Google Sheets
                                             </button>
                                         </div>
                                         <div class="account-status" id="pullGasStatus"></div>
                                     </div>
 
                                     <!-- Bloc Azure (futur) -->
-                                    <div id="backendAzure" class="backend-group" hidden>
-                                        <div class="backend-soon-badge">Disponible prochainement</div>
-                                        <div class="form-row">
-                                            <label for="cfgServeur">Serveur</label>
-                                            <input type="text" class="form-input" id="cfgServeur" value="192.168.1.100" disabled />
-                                        </div>
-                                        <div class="form-row">
-                                            <label for="cfgPort">Port</label>
-                                            <input type="number" class="form-input" id="cfgPort" value="5432" disabled />
-                                        </div>
-                                        <div class="form-row">
-                                            <label for="cfgBase">Base</label>
-                                            <input type="text" class="form-input" id="cfgBase" value="oretracking_db" disabled />
-                                        </div>
-                                        <div class="form-row">
-                                            <label for="cfgUser">User</label>
-                                            <input type="text" class="form-input" id="cfgUser" value="admin" disabled />
-                                        </div>
-                                        <div class="form-row">
-                                            <label for="cfgPassword">Mot de passe</label>
-                                            <input type="password" class="form-input" id="cfgPassword" value="" disabled />
-                                        </div>
+                                    <!-- 02/12 : bloc Azure (champs desactives, jamais lus) retire ; conteneur garde pour toggleBackend() -->
+                                    <div id="backendAzure" class="backend-group" hidden></div>
+
+                                </div>
+                                <div class="settings-form pm-pied-section">
+                                    <div class="ot-actions">
+                                        <button type="button" class="ot-btn ot-btn-primaire" data-declenche="#btnSaveConfig">Enregistrer</button>
                                     </div>
-
-                                    <div class="form-row form-row-block">
-                                        <label for="cfgChargementMoyen">Charge moyenne par voyage (tonnes)</label>
-                                        <input type="number" class="form-input" id="cfgChargementMoyen" min="1" max="500" step="0.5" value="30"
-                                               placeholder="30" />
-                                        <small class="field-hint">Tonnage moyen d'un chargement de camion (truck factor 1). Chaque voyage est comptabilise : charge moyenne x truck factor. A calibrer selon vos bennes (ex : 1500 = 30 t, 785 = 50 t). Defaut : 30 t.</small>
-                                    </div>
-
-                                    <div class="form-row form-row-block">
-                                        <label for="cfgAlerteRouge">Seuil alerte rouge (minutes)</label>
-                                        <input type="number" class="form-input" id="cfgAlerteRouge" min="1" max="120" step="1" value="10"
-                                               placeholder="10" />
-                                        <small class="field-hint">Une alerte non vue apres ce delai passe le voyant du site en rouge (page Home). Defaut : 10 minutes.</small>
-                                    </div>
-
-
+                                    <div class="account-status" data-miroir="#cfgStatus"></div>
                                 </div>
                             </section>
 
-                            <!-- 05 SYNCHRONISATIONS -->
+                            <!-- 06 SYNCHRONISATIONS -->
                             <section class="pm-carte" id="cx-sync" data-groupe="config">
-                                <h2><span>05 /</span> Synchronisations</h2>
+                                <h2><span>06 /</span> Synchronisations</h2>
                                 <div class="settings-form">                                    <!-- ===== COUCHES DE SYNCHRONISATION ===== -->
                                     <div class="backend-group sync-layers">
                                         <div class="sync-layers-title">
                                             <i class="fas fa-layer-group"></i> Synchronisation — couches actives
                                         </div>
-                                        <small class="field-hint">Chaque couche peut etre activee independamment. Cumulables : 1+2 recommande sur site, ajouter 3 pour l'office hors LAN.</small>
+                                        <small class="field-hint">Chaque couche peut être activée indépendamment. Cumulables : 1+2 recommandé sur site, ajouter 3 pour l'office hors LAN.</small>
 
                                         <label class="sync-layer">
                                             <input type="checkbox" id="syncCouchePull" checked />
                                             <span class="sync-layer-box">
                                                 <b>1. Synchro cloud toutes les 5 s</b>
-                                                <small>Le poste lit le Google Sheet toutes les 5 s (machines, equipes, blasts crees ailleurs). Coupe = poste isole du cloud.</small>
+                                                <small>Le poste lit le Google Sheet toutes les 5 s (machines, équipes, blasts créés ailleurs). Coupé = poste isolé du cloud.</small>
                                             </span>
                                         </label>
 
                                         <label class="sync-layer">
                                             <input type="checkbox" id="syncCoucheLan" checked />
                                             <span class="sync-layer-box">
-                                                <b>2. Synchro LAN temps reel (passerelle :8101)</b>
-                                                <small>Echanges directs entre postes du site via la passerelle : une ecriture chez l'un apparait chez l'autre en quelques secondes, sans passer par Google. (Bientot : notification instantanee.)</small>
+                                                <b>2. Synchro LAN temps réel (passerelle :8101)</b>
+                                                <small>Echanges directs entre postes du site via la passerelle : une écriture chez l'un apparaît chez l'autre en quelques secondes, sans passer par Google. (Bientot : notification instantanee.)</small>
                                             </span>
                                         </label>
 
@@ -431,15 +443,15 @@
                                             <input type="checkbox" id="syncCoucheOffice" checked disabled />
                                             <span class="sync-layer-box">
                                                 <b>3. Synchro Office (relais vers la direction)</b>
-                                                <small>Envoi des alertes et evenements vers Serveur_OT. URL et jeton : bloc « Liaisons de la passerelle ». Toujours active (vider l'URL pour la couper).</small>
+                                                <small>Envoi des alertes et événements vers Serveur_OT. URL et jeton : bloc « Liaisons de la passerelle ». Toujours activée (vider l'URL pour la couper).</small>
                                             </span>
                                         </label>
 
                                         <label class="sync-layer">
                                             <input type="checkbox" id="syncBandeauVisible" checked />
                                             <span class="sync-layer-box">
-                                                <b>Afficher l'etat de connexion sur toutes les pages</b>
-                                                <small>La pastille verte/rouge en haut de chaque page. Dechochez pour la masquer (les pages restent synchronisees).</small>
+                                                <b>Afficher l'état de connexion sur toutes les pages</b>
+                                                <small>La pastille verte/rouge en haut de chaque page. Décochez pour la masquer (les pages restent synchronisées).</small>
                                             </span>
                                         </label>
                                     </div>
@@ -447,24 +459,33 @@
                                     <div class="cfg-status" id="cfgStatus"></div>
                                     <div class="cfg-actions">
                                         <button class="btn-test-db" id="btnTestDb" type="button" data-i18n>Tester</button>
-                                        <button class="btn-save-config" id="btnSaveConfig" type="button" data-i18n>Enregistrer les parametres</button>
+                                        <button class="btn-save-config" id="btnSaveConfig" type="button" data-i18n>Enregistrer</button>
                                     </div>
                                 </div>
                             </section>
 
                             <!-- 06 SECURITE -->
                             <section class="pm-carte" id="cx-securite">
-                                <h2><span>06 /</span> Sécurité</h2>
+                                <h2><span>07 /</span> Comptes &amp; profils</h2>
                                 <div class="settings-form">
+                                    <!-- 02/12 : ce que voit chaque profil (js/roles.js), pour choisir le bon en creant un compte -->
+                                    <div class="pm-profils" role="table" aria-label="Ce que voit chaque profil">
+                                        <div class="pm-profils-tete" role="row"><span role="columnheader">Profil</span><span role="columnheader">Pages visibles</span><span role="columnheader">Particularité</span></div>
+                                        <div role="row"><b role="cell">Viewer</b><span role="cell">Home (compteurs) et Live (périmètre de suivi, salle de contrôle)</span><span role="cell">Lecture seule : toute écriture est refusée par les serveurs.</span></div>
+                                        <div role="row"><b role="cell">Géologue</b><span role="cell">Viewer + Alerts, Inbox, Dig Plan, Aide &amp; raccourcis</span><span role="cell">Marque les alertes comme vues.</span></div>
+                                        <div role="row"><b role="cell">Senor_Geology</b><span role="cell">Géologue + Senor</span><span role="cell">Modifie les consignes. Un seul compte actif à la fois.</span></div>
+                                        <div role="row"><b role="cell">Admin</b><span role="cell">Tout, dont Sync et Settings</span><span role="cell">Règle le poste et gère les comptes.</span></div>
+                                    </div>
+                                    <p class="relais-aide">Une page non autorisée n'apparaît pas dans le menu. Un nouveau compte est Viewer tant qu'un administrateur ne change pas son profil.</p>
                                     <div class="form-row">
-                                        <label for="cfgAuthMode">Auth</label>
+                                        <label for="cfgAuthMode">Authentification</label>
                                         <select class="form-select" id="cfgAuthMode">
                                             <option value="password">Mot de passe</option>
                                             <option value="ldap">LDAP</option>
                                         </select>
                                     </div>
                                     <div class="form-row">
-                                        <label for="cfgAuthTimeout">Timeout (min)</label>
+                                        <label for="cfgAuthTimeout">Déconnexion après inactivité (min)</label>
                                         <input type="number" class="form-input" id="cfgAuthTimeout" value="30" min="5" max="480" />
                                     </div>
                                     <div class="accounts-list">
@@ -477,9 +498,9 @@
                                             <input type="email" class="form-input-sm" id="accEmail" placeholder="Email" />
                                             <select class="form-select-sm" id="accRole">
                                                 <option value="viewer">Viewer (Home et Live en lecture)</option>
-                                                <option value="geologue">Géologue</option>
+                                                <option value="geologue">Géologue (alertes, journal, Dig Plan)</option>
                                                 <option value="senor">Senor_Geology (un seul compte, connexion unique)</option>
-                                                <option value="admin">Admin</option>
+                                                <option value="admin">Admin (tout)</option>
                                             </select>
                                             <input type="password" class="form-input-sm" id="accPassword" placeholder="Mot de passe" required />
                                             <button type="submit" class="btn-add-account" title="Ajouter le compte">

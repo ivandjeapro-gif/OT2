@@ -234,6 +234,9 @@
     "Token d'acces": 'Access token',
     'Tester': 'Test',
     'Enregistrer les parametres': 'Save settings',
+    // 02/12 : libelles de Settings accentues (les anciennes cles restent pour les autres pages)
+    'Thème': 'Theme', 'Unités': 'Units', 'Contraste élevé': 'High contrast', 'Mouvement réduit': 'Reduced motion',
+    'Rafraîchissement (s)': 'Refresh (s)',
     'Serveur': 'Server', 'Port': 'Port', 'Base': 'Database',
     'User': 'User', 'Base de donnees': 'Database',
     'Disponible prochainement': 'Available soon',
