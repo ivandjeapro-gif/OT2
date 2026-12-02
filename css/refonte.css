@@ -4127,3 +4127,47 @@ html[data-role="viewer"] #page-live .lv-grille { grid-template-columns: minmax(0
     #page-sync .sync-table { min-width: 620px; }
     #page-sync .r-btn-dark, #page-sync .r-btn-ghost { min-width: 0; flex: 1 1 180px; }
 }
+/* ============================================================
+   72. PAGE SENOR — organisation et petits écrans (02/12)
+   - onglet Trails : un bloc à la fois, choisi par un sous-menu (avant : six blocs empilés, plus de 6000 px) ;
+   - classes à la place de styles écrits dans la page ;
+   - téléphone et tablette : onglets défilables, colonne de droite sous le contenu, lignes repliées.
+   ============================================================ */
+#page-senor .sg-sousnav { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 30px; }
+#page-senor .sg-sousnav button {
+    height: 36px; padding: 0 14px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, 0.045);
+    font: inherit; font-size: 13.5px; color: var(--r-text-2); cursor: pointer; white-space: nowrap;
+}
+#page-senor .sg-sousnav button:hover { background: rgba(0, 0, 0, 0.08); }
+#page-senor .sg-sousnav button.is-active { background: var(--r-bg-deep); color: #f4f2ea; }
+#page-senor .sg-bloc[hidden] { display: none; }
+#page-senor .sg-bloc > .sg-pane-head-2 { margin-top: 0; }
+
+#page-senor .sg-gauche { text-align: left; }
+#page-senor .sg-fleche { color: var(--r-text-3); }
+#page-senor .sg-w45 { width: 4.5em; }
+#page-senor .sg-w5 { width: 5em; }
+#page-senor .sg-w55 { width: 5.5em; }
+
+@media (max-width: 900px) {
+    #page-senor .sg-tabs { gap: 22px; overflow-x: auto; scrollbar-width: thin; }
+    #page-senor .sg-tab { flex: 0 0 auto; }
+    #page-senor .sg-tabs-maj { display: none; }
+    #page-senor .sg-layout { gap: 26px; }
+    #page-senor .sg-main, #page-senor .sg-side, #page-senor .sg-pane { min-width: 0; max-width: 100%; }
+    #page-senor .sg-pane-head { flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+    #page-senor .sg-actions { flex-wrap: wrap; }
+    #page-senor .sg-form { flex-wrap: wrap; row-gap: 10px; }
+    #page-senor .sg-form label { white-space: normal; }
+    #page-senor .sg-sousnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; }
+    #page-senor .sg-sousnav button { flex: 0 0 auto; }
+}
+@media (max-width: 760px) {
+    /* consignes : la famille et sa plage sur une rangée, l'aire de déchargement dessous sur toute la largeur */
+    #page-senor .sg-cons-head { display: none; }
+    #page-senor .sg-cons-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 14px; }
+    #page-senor .sg-cons-fleche { display: none; }
+    #page-senor .sg-cons-aire { grid-column: 1 / -1; min-width: 0; }
+    #page-senor .sg-cons-fam { min-width: 0; gap: 12px; }
+    #page-senor .sg-cons-fam b { font-size: 17px; }
+}

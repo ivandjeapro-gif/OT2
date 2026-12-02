@@ -1165,7 +1165,7 @@
       geoActuel = await jsend('/api/geographic_system', 'POST', payload);
       rendreDetailGeo();
       fermerFormGeo();
-      setStatus('#sgGeoStatus', 'Systeme enregistre', true);
+      setStatus('#sgGeoStatus', 'Système enregistré', true);
     } catch (err) {
       setStatus('#sgGeoFormStatus', err.message, false);
     }
@@ -1448,6 +1448,20 @@
       });
     };
     tabs.forEach((t) => t.addEventListener('click', () => ouvrirOnglet(t.dataset.sgtab)));
+    // 02/12 : onglet Trails, un bloc a la fois (pistes, trajectoires, checkpoints interdits, zones, points de passage)
+    const sousNav = Array.from(document.querySelectorAll('#sgTrailsNav [data-sgbloc]'));
+    const ouvrirBloc = (nom) => {
+      if (!sousNav.some((b) => b.dataset.sgbloc === nom)) return;
+      sousNav.forEach((b) => {
+        const actif = b.dataset.sgbloc === nom;
+        b.classList.toggle('is-active', actif);
+        b.setAttribute('aria-pressed', actif ? 'true' : 'false');
+      });
+      document.querySelectorAll('.sg-pane[data-sgpane="trails"] > .sg-bloc').forEach((sec) => { sec.hidden = sec.dataset.sgbloc !== nom; });
+      try { sessionStorage.setItem('oreTrackingSenorTrails', nom); } catch (e) { /* stockage indisponible */ }
+    };
+    sousNav.forEach((b) => b.addEventListener('click', () => ouvrirBloc(b.dataset.sgbloc)));
+    try { ouvrirBloc(sessionStorage.getItem('oreTrackingSenorTrails') || 'pistes'); } catch (e) { ouvrirBloc('pistes'); }
     const btnGerer = $('#sgGererEquipes');
     if (btnGerer) btnGerer.addEventListener('click', () => ouvrirOnglet('equipes'));
     // « Nouvelle source » : onglet Sources & teneurs + ouverture du formulaire d'ajout

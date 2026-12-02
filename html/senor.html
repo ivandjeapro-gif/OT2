@@ -198,6 +198,15 @@
 
                             <!-- ONGLET TRAILS : pistes, checkpoints, systeme geographique -->
                             <div class="sg-pane" data-sgpane="trails" hidden>
+                                <!-- 02/12 : UN bloc a la fois (avant : six blocs empiles, plus de 6000 px). Memes id partout. -->
+                                <nav class="sg-sousnav" id="sgTrailsNav" aria-label="Blocs de l'onglet Trails">
+                                    <button type="button" class="is-active" data-sgbloc="pistes">Pistes</button>
+                                    <button type="button" data-sgbloc="trajectoires">Trajectoires</button>
+                                    <button type="button" data-sgbloc="interdits">Checkpoints interdits</button>
+                                    <button type="button" data-sgbloc="zones">Zones &amp; dumping</button>
+                                    <button type="button" data-sgbloc="passage">Points de passage</button>
+                                </nav>
+                                <section class="sg-bloc" data-sgbloc="pistes">
                                 <div class="sg-pane-head">
                                     <h2 class="sg-pane-titre">Pistes</h2>
                                     <button type="button" class="sg-btn" id="sgBtnRoadUpload" title="Fichier GeoTiff ou GeoJSON des routes"><i class="fas fa-file-import"></i> Importer un fichier</button>
@@ -206,13 +215,15 @@
                                 <div class="sg-liste" id="sgRoadsList"></div>
                                 <div class="sg2-status" id="sgRoadStatus"></div>
 
+                                </section>
+                                <section class="sg-bloc" data-sgbloc="trajectoires" hidden>
                                 <div class="sg-pane-head sg-pane-head-2">
                                     <h2 class="sg-pane-titre">Trajectoires <small id="sgTrajCompte"></small></h2>
                                     <button type="button" class="sg-btn" id="sgBtnTrajAdd"><i class="fas fa-plus"></i> Ajouter une trajectoire</button>
                                 </div>
                                 <form class="sg-form" id="sgTrajForm" style="display:none">
                                     <select id="sgTrajSource" class="sg-input" required></select>
-                                    <i class="fas fa-arrow-right" style="color:var(--r-text-3)"></i>
+                                    <i class="fas fa-arrow-right sg-fleche"></i>
                                     <select id="sgTrajDa" class="sg-input" required></select>
                                     <button type="submit" class="sg-btn sg-btn-ok">Créer</button>
                                     <button type="button" class="sg-btn" id="sgTrajCancel">Annuler</button>
@@ -220,6 +231,8 @@
                                 <div class="sg-liste" id="sgTrajList"></div>
                                 <div class="sg2-status" id="sgTrajStatus"></div>
 
+                                </section>
+                                <section class="sg-bloc" data-sgbloc="interdits" hidden>
                                 <div class="sg-pane-head sg-pane-head-2">
                                     <h2 class="sg-pane-titre">Checkpoints interdits par matière <small id="sgWasteCompte"></small></h2>
                                     <div class="sg-actions">
@@ -228,25 +241,29 @@
                                         <button type="button" class="sg-btn sg-btn-ok" id="sgWasteSave" disabled>Enregistrer</button>
                                     </div>
                                 </div>
-                                <div class="sg-vide" style="text-align:left">Un DT chargé ne doit jamais franchir un checkpoint coché pour sa matière : <b>Waste</b> (hors Geosum, bloc stérile ou dumping area Waste) ou <b>Ore</b> (minerai). L'alerte « Checkpoint interdit » est levée, une fois le DT éloigné de la pelle. Préconfiguration : entrées des RomPads interdites au waste, accès aux Waste dumps interdits au ore, pistes des pits autorisées à tous. Un checkpoint de la trajectoire propre à la mission n'est jamais interdit.</div>
+                                <div class="sg-vide sg-gauche">Un DT chargé ne doit jamais franchir un checkpoint coché pour sa matière : <b>Waste</b> (hors Geosum, bloc stérile ou dumping area Waste) ou <b>Ore</b> (minerai). L'alerte « Checkpoint interdit » est levée, une fois le DT éloigné de la pelle. Préconfiguration : entrées des RomPads interdites au waste, accès aux Waste dumps interdits au ore, pistes des pits autorisées à tous. Un checkpoint de la trajectoire propre à la mission n'est jamais interdit.</div>
                                 <div class="sg-liste" id="sgWasteList"></div>
                                 <div class="sg2-status" id="sgWasteStatus"></div>
 
+                                </section>
+                                <section class="sg-bloc" data-sgbloc="zones" hidden>
                                 <div class="sg-pane-head sg-pane-head-2">
                                     <h2 class="sg-pane-titre">Zones interdites &amp; dumping</h2>
                                 </div>
-                                <div class="sg-vide" style="text-align:left">Waste : tous les RomPads sont interdits. Ore : tous les Waste dumps (nom contenant « waste ») sont interdits. Entrer pour faire demi-tour est permis ; un arrêt prolongé dans la zone compte comme un dumping. Contrôle une fois le DT chargé et éloigné de la pelle.</div>
+                                <div class="sg-vide sg-gauche">Waste : tous les RomPads sont interdits. Ore : tous les Waste dumps (nom contenant « waste ») sont interdits. Entrer pour faire demi-tour est permis ; un arrêt prolongé dans la zone compte comme un dumping. Contrôle une fois le DT chargé et éloigné de la pelle.</div>
                                 <form class="sg-form" id="sgZonesForm">
                                     <label><input type="checkbox" id="sgZonesActif" /> Actif</label>
-                                    <label title="Le contrôle (checkpoints, zones) démarre quand le DT chargé s'est éloigné de cette distance de son point de chargement">Contrôle à <input type="number" id="sgZonesDepart" class="sg-input" min="0" max="500" step="5" style="width:4.5em" /> m de la pelle</label>
-                                    <label>Pré-alerte à <input type="number" id="sgZonesApproche" class="sg-input" min="0" max="1000" step="5" style="width:5.5em" /> m</label>
-                                    <label>Dumping = arrêt de <input type="number" id="sgZonesArret" class="sg-input" min="5" max="1800" step="5" style="width:5em" /> s</label>
-                                    <label>vitesse GNSS &le; <input type="number" id="sgZonesVitesse" class="sg-input" min="0.1" max="10" step="0.1" style="width:4.5em" /> km/h</label>
-                                    <label>(sinon rayon de <input type="number" id="sgZonesRayon" class="sg-input" min="2" max="100" step="1" style="width:4.5em" /> m)</label>
+                                    <label title="Le contrôle (checkpoints, zones) démarre quand le DT chargé s'est éloigné de cette distance de son point de chargement">Contrôle à <input type="number" id="sgZonesDepart" class="sg-input sg-w45" min="0" max="500" step="5" /> m de la pelle</label>
+                                    <label>Pré-alerte à <input type="number" id="sgZonesApproche" class="sg-input sg-w55" min="0" max="1000" step="5" /> m</label>
+                                    <label>Dumping = arrêt de <input type="number" id="sgZonesArret" class="sg-input sg-w5" min="5" max="1800" step="5" /> s</label>
+                                    <label>vitesse GNSS &le; <input type="number" id="sgZonesVitesse" class="sg-input sg-w45" min="0.1" max="10" step="0.1" /> km/h</label>
+                                    <label>(sinon rayon de <input type="number" id="sgZonesRayon" class="sg-input sg-w45" min="2" max="100" step="1" /> m)</label>
                                     <button type="submit" class="sg-btn sg-btn-ok">Enregistrer</button>
                                 </form>
                                 <div class="sg2-status" id="sgZonesStatus"></div>
 
+                                </section>
+                                <section class="sg-bloc" data-sgbloc="passage" hidden>
                                 <div class="sg-pane-head sg-pane-head-2">
                                     <h2 class="sg-pane-titre">Points de passage <small id="sgChkCompte"></small></h2>
                                     <div class="sg-actions">
@@ -259,9 +276,10 @@
                                 <div class="sg2-status" id="sgChkStatus"></div>
                                 <div id="sgChkDetail" hidden></div>
 
-                                <div class="sg-pane-head sg-pane-head-2">
-                                    <h2 class="sg-pane-titre">Système géographique</h2>
-                                </div>
+                                </section>
+                                <!-- 02/12 : le systeme geographique se regle par le bouton en haut de la page ; ce bloc de Trails le
+                                     repetait. Les elements lus par js/senor.js (sgGeoDetail, sgGeoStatus) restent, caches. -->
+                                <div hidden>
                                 <div class="sg-liste">
                                     <div class="sg-ligne">
                                         <i class="fas fa-globe sg-ligne-ico"></i>
@@ -269,6 +287,7 @@
                                     </div>
                                 </div>
                                 <div class="sg2-status" id="sgGeoStatus"></div>
+                                </div>
                             </div>
 
                             <!-- ONGLET EQUIPES : equipes spotter + equipe de service (deplace depuis Settings) -->
@@ -382,8 +401,8 @@
                     <!-- popup de choix du systeme de coordonnees geographiques (WGS84 / UTM) -->
                     <div class="sg2-modal-overlay" id="sgGeoOverlay" hidden>
                         <div class="sg2-modal">
-                            <h3>Systeme de coordonnees</h3>
-                            <p>Systeme geographique utilise par la mine.</p>
+                            <h3>Système de coordonnées</h3>
+                            <p>Système géographique utilisé par la mine.</p>
                             <form id="sgGeoForm">
                                 <div class="sg2-geo-choices">
                                     <label class="sg2-geo-opt">
